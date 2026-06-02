@@ -33,3 +33,34 @@ Stage Summary:
 - All tables searchable and filterable with add/edit/delete dialogs
 - Toast notifications for all user actions
 - Responsive design with mobile sidebar overlay
+
+---
+Task ID: 2
+Agent: Main Agent
+Task: Update UGC Moderation - Add video player, editable language & tags in Review Dialog
+
+Work Log:
+- Updated UGCSubmission type in data.ts to add `language: string`, `tags: string[]`, and `videoUrl: string` fields
+- Added `ugcLanguages` array (10 Indian languages: Hindi, English, Tamil, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi)
+- Added `ugcTagOptions` array (18 tag options: product-demo, testimonial, tutorial, tips, unboxing, comparison, etc.)
+- Updated all 8 mock UGC submissions with realistic language, tags, and videoUrl values
+- Rewrote ugc-moderation.tsx with enhanced Review Dialog featuring:
+  - Video player section at top of dialog (HTML5 video element with controls)
+  - Editable language dropdown (shadcn Select component) with all supported languages
+  - Editable tags section with:
+    - Display of current tags as removable badges (X button to remove)
+    - Search/type-to-add input with autocomplete dropdown
+    - Press Enter to add custom tags
+    - Click suggestion to add from predefined tag options
+  - "Save Changes" button to save language/tag edits without changing review status
+  - Existing review scoring sliders (6 parameters) kept below the edit section
+  - Updated pending cards to show language icon + tags preview
+  - Updated history table with Language and Tags columns
+- Build passes successfully with zero errors
+
+Stage Summary:
+- UGC Moderation Review Dialog now shows champion's uploaded video with playback controls
+- Admin can edit the language selection for any video via dropdown
+- Admin can add/remove tags for any video with autocomplete and custom tag support
+- Language and tag edits persist in state and can be saved independently
+- Pending cards and history table now display language and tags info

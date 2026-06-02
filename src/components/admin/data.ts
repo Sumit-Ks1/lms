@@ -231,6 +231,9 @@ export type UGCSubmission = {
   status: "Pending" | "Approved" | "Rejected" | "Under Review";
   videoTitle: string;
   avatar: string;
+  language: string;
+  tags: string[];
+  videoUrl: string;
   reviewParams?: {
     brandCompliance: number;
     productAccuracy: number;
@@ -242,15 +245,25 @@ export type UGCSubmission = {
   rejectReason?: string;
 };
 
+export const ugcLanguages = [
+  "Hindi", "English", "Tamil", "Telugu", "Kannada", "Malayalam", "Bengali", "Marathi", "Gujarati", "Punjabi",
+];
+
+export const ugcTagOptions = [
+  "product-demo", "testimonial", "tutorial", "tips", "unboxing", "comparison",
+  "sales-pitch", "customer-review", "feature-showcase", "behind-the-scenes",
+  "ortho", "memory-foam", "latex", "spring", "foam", "coir", "eco", "premium",
+];
+
 export const ugcSubmissions: UGCSubmission[] = [
-  { id: 1, championName: "Priya Sharma", region: "North", submissionDate: "2026-06-02", status: "Pending", videoTitle: "My Sleepwell Experience", avatar: "PS" },
-  { id: 2, championName: "Rahul Verma", region: "West", submissionDate: "2026-06-02", status: "Pending", videoTitle: "Ortho Pro Customer Review", avatar: "RV" },
-  { id: 3, championName: "Sneha Reddy", region: "South", submissionDate: "2026-06-01", status: "Under Review", videoTitle: "Latex Plus Feature Showcase", avatar: "SR" },
-  { id: 4, championName: "Vikram Singh", region: "North", submissionDate: "2026-06-01", status: "Pending", videoTitle: "Mattress Buying Guide", avatar: "VS" },
-  { id: 5, championName: "Anita Desai", region: "West", submissionDate: "2026-05-31", status: "Pending", videoTitle: "DreamLite Sleep Test", avatar: "AD" },
-  { id: 6, championName: "Arjun Kumar", region: "East", submissionDate: "2026-05-30", status: "Approved", videoTitle: "Spring Comfort Review", avatar: "AK", reviewParams: { brandCompliance: 9, productAccuracy: 8, videoQuality: 7, languageAppropriateness: 9, competitiveClaims: 10, legalCompliance: 9 } },
-  { id: 7, championName: "Meera Patel", region: "West", submissionDate: "2026-05-29", status: "Rejected", videoTitle: "Why I Switched Brands", avatar: "MP", reviewParams: { brandCompliance: 3, productAccuracy: 5, videoQuality: 6, languageAppropriateness: 8, competitiveClaims: 2, legalCompliance: 4 }, rejectReason: "Contains competitive claims and brand comparison that violates policy." },
-  { id: 8, championName: "Deepak Joshi", region: "North", submissionDate: "2026-05-28", status: "Approved", videoTitle: "Spine Guard Demo", avatar: "DJ", reviewParams: { brandCompliance: 10, productAccuracy: 9, videoQuality: 8, languageAppropriateness: 9, competitiveClaims: 10, legalCompliance: 10 } },
+  { id: 1, championName: "Priya Sharma", region: "North", submissionDate: "2026-06-02", status: "Pending", videoTitle: "My Sleepwell Experience", avatar: "PS", language: "Hindi", tags: ["testimonial", "ortho"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4" },
+  { id: 2, championName: "Rahul Verma", region: "West", submissionDate: "2026-06-02", status: "Pending", videoTitle: "Ortho Pro Customer Review", avatar: "RV", language: "English", tags: ["customer-review", "ortho"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4" },
+  { id: 3, championName: "Sneha Reddy", region: "South", submissionDate: "2026-06-01", status: "Under Review", videoTitle: "Latex Plus Feature Showcase", avatar: "SR", language: "Telugu", tags: ["feature-showcase", "latex"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4" },
+  { id: 4, championName: "Vikram Singh", region: "North", submissionDate: "2026-06-01", status: "Pending", videoTitle: "Mattress Buying Guide", avatar: "VS", language: "Hindi", tags: ["tutorial", "tips"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4" },
+  { id: 5, championName: "Anita Desai", region: "West", submissionDate: "2026-05-31", status: "Pending", videoTitle: "DreamLite Sleep Test", avatar: "AD", language: "Marathi", tags: ["product-demo", "memory-foam"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4" },
+  { id: 6, championName: "Arjun Kumar", region: "East", submissionDate: "2026-05-30", status: "Approved", videoTitle: "Spring Comfort Review", avatar: "AK", language: "Bengali", tags: ["customer-review", "spring"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4", reviewParams: { brandCompliance: 9, productAccuracy: 8, videoQuality: 7, languageAppropriateness: 9, competitiveClaims: 10, legalCompliance: 9 } },
+  { id: 7, championName: "Meera Patel", region: "West", submissionDate: "2026-05-29", status: "Rejected", videoTitle: "Why I Switched Brands", avatar: "MP", language: "Gujarati", tags: ["comparison", "premium"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4", reviewParams: { brandCompliance: 3, productAccuracy: 5, videoQuality: 6, languageAppropriateness: 8, competitiveClaims: 2, legalCompliance: 4 }, rejectReason: "Contains competitive claims and brand comparison that violates policy." },
+  { id: 8, championName: "Deepak Joshi", region: "North", submissionDate: "2026-05-28", status: "Approved", videoTitle: "Spine Guard Demo", avatar: "DJ", language: "Hindi", tags: ["product-demo", "ortho"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4", reviewParams: { brandCompliance: 10, productAccuracy: 9, videoQuality: 8, languageAppropriateness: 9, competitiveClaims: 10, legalCompliance: 10 } },
 ];
 
 // ---------- Analytics ----------
