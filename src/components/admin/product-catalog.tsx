@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,6 +19,12 @@ import {
   Tag,
   ChevronDown,
   ChevronUp,
+  ImagePlus,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Upload,
+  ImageIcon,
 } from 'lucide-react';
 import { products, productCategories, type Product } from './data';
 
@@ -47,6 +53,11 @@ export default function ProductCatalog() {
     status: 'Draft' as Product['status'], description: '', sellingPitch: '',
     features: '', benefits: '', tags: '',
   });
+  const [formImages, setFormImages] = useState<string[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Image viewer state for each card
+  const [activeImageIndex, setActiveImageIndex] = useState<Record<number, number>>({});
 
   const filtered = data.filter((p) => {
     const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -65,10 +76,38 @@ export default function ProductCatalog() {
         features: p.features.join(', '), benefits: p.benefits.join(', '),
         tags: p.tags.join(', '),
       });
+      setFormImages([...p.images]);
     } else {
       setForm({ name: '', category: '', priceRange: '', firmness: '', tier: 'Mid-Range', status: 'Draft', description: '', sellingPitch: '', features: '', benefits: '', tags: '' });
+      setFormImages([]);
     }
     setDialogOpen(true);
+  };
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
+
+    Array.from(files).forEach((file) => {
+      if (!file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const result = event.target?.result as string;
+        if (result) {
+          setFormImages((prev) => [...prev, result]);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Reset file input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const removeFormImage = (index: number) => {
+    setFormImages((prev) => prev.filter((_, i) => i !== index));
   };
 
   const save = () => {
@@ -77,6 +116,7 @@ export default function ProductCatalog() {
       features: form.features.split(',').map((s) => s.trim()).filter(Boolean),
       benefits: form.benefits.split(',').map((s) => s.trim()).filter(Boolean),
       tags: form.tags.split(',').map((s) => s.trim()).filter(Boolean),
+      images: formImages,
     };
     if (editing) {
       setData(data.map((p) => p.id === editing.id ? { ...p, ...parsedProduct } : p));
@@ -92,6 +132,23 @@ export default function ProductCatalog() {
   const deleteProduct = (id: number) => {
     setData(data.filter((p) => p.id !== id));
     toast({ title: 'Product deleted' });
+  };
+
+  const getActiveImage = (productId: number, images: string[]) => {
+    if (images.length === 0) return null;
+    const idx = activeImageIndex[productId] ?? 0;
+    return images[idx] || images[0];
+  };
+
+  const navigateImage = (productId: number, direction: 'prev' | 'next', totalImages: number) => {
+    const currentIdx = activeImageIndex[productId] ?? 0;
+    let newIdx: number;
+    if (direction === 'prev') {
+      newIdx = currentIdx <= 0 ? totalImages - 1 : currentIdx - 1;
+    } else {
+      newIdx = currentIdx >= totalImages - 1 ? 0 : currentIdx + 1;
+    }
+    setActiveImageIndex((prev) => ({ ...prev, [productId]: newIdx }));
   };
 
   return (
@@ -142,30 +199,87 @@ export default function ProductCatalog() {
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {filtered.map((product) => {
           const isExpanded = expandedId === product.id;
+          const currentImage = getActiveImage(product.id, product.images);
+          const currentImageIdx = activeImageIndex[product.id] ?? 0;
           return (
-            <Card key={product.id} className="bg-[#FFF8ED] border-[#E8E0D4] rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-              <CardContent className="p-5">
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-[10px] bg-[#E6F2E8] flex items-center justify-center shrink-0">
-                      <Package className="w-5 h-5 text-[#5E9A64]" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-[#1A2744] text-sm">{product.name}</h3>
-                      <p className="text-[10px] text-[#7A8599]">{product.category}</p>
+            <Card key={product.id} className="bg-[#FFF8ED] border-[#E8E0D4] rounded-2xl shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+              {/* Product Image Gallery */}
+              <div className="relative w-full h-44 bg-[#F5EFE3] overflow-hidden group">
+                {currentImage ? (
+                  <img
+                    src={currentImage}
+                    alt={product.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <div className="text-center">
+                      <Package className="w-10 h-10 text-[#E8E0D4] mx-auto" />
+                      <p className="text-[10px] text-[#7A8599] mt-1">No image</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E1EFF6]" onClick={() => openDialog(product)}>
-                      <Edit2 className="w-3.5 h-3.5 text-[#6BA5C4]" />
-                    </Button>
-                    <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#FDE8E8]" onClick={() => deleteProduct(product.id)}>
-                      <Trash2 className="w-3.5 h-3.5 text-[#D45B5B]" />
-                    </Button>
+                )}
+
+                {/* Image navigation arrows */}
+                {product.images.length > 1 && (
+                  <>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); navigateImage(product.id, 'prev', product.images.length); }}
+                      className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); navigateImage(product.id, 'next', product.images.length); }}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </>
+                )}
+
+                {/* Image dots indicator */}
+                {product.images.length > 1 && (
+                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1">
+                    {product.images.map((_, idx) => (
+                      <button
+                        key={idx}
+                        onClick={(e) => { e.stopPropagation(); setActiveImageIndex((prev) => ({ ...prev, [product.id]: idx })); }}
+                        className={`w-1.5 h-1.5 rounded-full transition-all ${
+                          idx === currentImageIdx ? 'bg-white w-3' : 'bg-white/50 hover:bg-white/75'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {/* Image count badge */}
+                {product.images.length > 0 && (
+                  <div className="absolute top-2 right-2 bg-black/50 text-white text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <ImageIcon className="w-3 h-3" /> {product.images.length}
+                  </div>
+                )}
+
+                {/* Edit & Delete overlay */}
+                <div className="absolute top-2 left-2 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Button variant="ghost" size="icon" className="h-7 w-7 bg-white/90 hover:bg-white shadow-sm rounded-full" onClick={() => openDialog(product)}>
+                    <Edit2 className="w-3.5 h-3.5 text-[#6BA5C4]" />
+                  </Button>
+                  <Button variant="ghost" size="icon" className="h-7 w-7 bg-white/90 hover:bg-white shadow-sm rounded-full" onClick={() => deleteProduct(product.id)}>
+                    <Trash2 className="w-3.5 h-3.5 text-[#D45B5B]" />
+                  </Button>
+                </div>
+              </div>
+
+              <CardContent className="p-5">
+                <div className="flex items-start justify-between mb-3">
+                  <div>
+                    <h3 className="font-semibold text-[#1A2744] text-sm">{product.name}</h3>
+                    <p className="text-[10px] text-[#7A8599]">{product.category}</p>
                   </div>
                 </div>
 
-                <p className="text-xs text-[#7A8599] mb-3">{product.description}</p>
+                <p className="text-xs text-[#7A8599] mb-3 line-clamp-2">{product.description}</p>
 
                 <div className="flex flex-wrap gap-2 mb-3">
                   <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${tierColors[product.tier]}`}>
@@ -215,6 +329,27 @@ export default function ProductCatalog() {
                         ))}
                       </ul>
                     </div>
+
+                    {/* All images thumbnail strip in expanded view */}
+                    {product.images.length > 1 && (
+                      <div>
+                        <p className="text-[10px] font-semibold text-[#8B5FBF] uppercase mb-1">All Images ({product.images.length})</p>
+                        <div className="flex gap-2 overflow-x-auto pb-1">
+                          {product.images.map((img, idx) => (
+                            <div
+                              key={idx}
+                              onClick={() => setActiveImageIndex((prev) => ({ ...prev, [product.id]: idx }))}
+                              className={`w-14 h-10 rounded-[6px] overflow-hidden shrink-0 cursor-pointer border-2 transition-colors ${
+                                idx === currentImageIdx ? 'border-[#5E9A64]' : 'border-transparent hover:border-[#E8E0D4]'
+                              }`}
+                            >
+                              <img src={img} alt={`${product.name} ${idx + 1}`} className="w-full h-full object-cover" />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
                     <div className="flex flex-wrap gap-1">
                       {product.tags.map((tag, i) => (
                         <Badge key={i} variant="secondary" className="text-[10px] bg-[#F5EFE3] text-[#7A8599] rounded-full px-2 py-0">
@@ -250,6 +385,57 @@ export default function ProductCatalog() {
             <DialogTitle className="text-[#1A2744]">{editing ? 'Edit Product' : 'Add Product'}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
+            {/* Image Upload Section */}
+            <div className="space-y-2">
+              <Label className="text-[#1A2744] text-sm font-medium flex items-center gap-1.5">
+                <ImageIcon className="w-4 h-4 text-[#8B5FBF]" /> Product Images
+              </Label>
+
+              {/* Image Previews */}
+              {formImages.length > 0 && (
+                <div className="grid grid-cols-3 gap-2">
+                  {formImages.map((img, idx) => (
+                    <div key={idx} className="relative group rounded-[10px] overflow-hidden border border-[#E8E0D4] aspect-square">
+                      <img src={img} alt={`Product image ${idx + 1}`} className="w-full h-full object-cover" />
+                      <button
+                        onClick={() => removeFormImage(idx)}
+                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[#D45B5B] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                      <div className="absolute bottom-1 left-1 bg-black/50 text-white text-[9px] px-1.5 py-0.5 rounded-full">
+                        {idx + 1}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Upload area */}
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                className="border-2 border-dashed border-[#E8E0D4] rounded-[10px] p-4 flex flex-col items-center justify-center cursor-pointer hover:border-[#5E9A64] hover:bg-[#E6F2E8]/30 transition-colors"
+              >
+                <Upload className="w-6 h-6 text-[#7A8599] mb-1.5" />
+                <p className="text-xs font-medium text-[#1A2744]">Click to upload images</p>
+                <p className="text-[10px] text-[#7A8599] mt-0.5">PNG, JPG, WEBP up to 5MB each</p>
+              </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={handleImageUpload}
+                className="hidden"
+              />
+
+              {formImages.length > 0 && (
+                <p className="text-[10px] text-[#7A8599] text-center">{formImages.length} image{formImages.length !== 1 ? 's' : ''} uploaded &bull; Hover to remove</p>
+              )}
+            </div>
+
+            <div className="border-t border-[#E8E0D4]" />
+
             <div className="space-y-1.5">
               <Label className="text-[#1A2744] text-sm font-medium">Product Name</Label>
               <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="bg-white border-[#E8E0D4] rounded-[10px]" />
