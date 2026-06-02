@@ -15,6 +15,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Moon,
+  GitBranch,
 } from 'lucide-react';
 
 export type PageId =
@@ -26,7 +27,8 @@ export type PageId =
   | 'reels'
   | 'ugc'
   | 'analytics'
-  | 'settings';
+  | 'settings'
+  | 'workflow';
 
 interface SidebarProps {
   activePage: PageId;
@@ -43,6 +45,7 @@ const navItems: { id: PageId; label: string; icon: React.ElementType }[] = [
   { id: 'ugc', label: 'UGC Moderation', icon: ShieldCheck },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
   { id: 'settings', label: 'Settings', icon: Settings },
+  { id: 'workflow', label: 'Workflow', icon: GitBranch },
 ];
 
 export default function Sidebar({ activePage, onNavigate }: SidebarProps) {

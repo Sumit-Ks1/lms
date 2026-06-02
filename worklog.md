@@ -102,3 +102,37 @@ Stage Summary:
 - Admin can remove individual images from a product by hovering and clicking X
 - All 8 existing products have AI-generated placeholder images
 - Images persist in component state when editing/saving products
+
+---
+Task ID: 4
+Agent: Main Agent
+Task: Build Workflow Page - Visual reference of Admin ↔ Champion App interaction flow
+
+Work Log:
+- Added 'workflow' to PageId type union and navItems array in sidebar.tsx (with GitBranch icon)
+- Added WorkflowPage import, pageTitles entry, and switch case in page.tsx
+- Created comprehensive workflow-page.tsx (~700 lines) with:
+  - **Legend bar**: Visual legend showing Admin Dashboard, Champion App, Data Flow, Two-way Sync icons
+  - **System Architecture Overview**: Dark navy card showing both Admin Dashboard modules and Champion App screens with shared data layer in the middle (real-time sync)
+  - **6 Expandable Workflow Sections** (accordion-style, click to expand/collapse):
+    1. **Learning Module Lifecycle** (4 steps): Admin creates module → Champion sees in Learn → Champion completes & earns XP → Admin sees analytics
+    2. **UGC Content Submission & Moderation** (3 steps): Champion creates & submits reel → Admin reviews with scoring/video/language/tags → Admin approves/rejects → Champion gets notification → Published on reels feed
+    3. **Reel Management & Engagement** (3 steps): Admin uploads & schedules reel → Champion views/likes/shares → Engagement data flows back to admin analytics → Lifecycle management (Draft→Published→Archived)
+    4. **Assessment & Rewards Flow** (2 steps): Admin sets XP/reward rules → Champion takes quiz & earns XP/badges → Results tracked in admin analytics
+    5. **Product Catalog & Discovery** (2 steps): Admin adds products with images → Champion browses catalog with details → View analytics back to admin
+    6. **Home Management & Recommendations** (2 steps): Admin sets recommendations & urgent videos → Champion sees on home feed → Watch stats back to admin
+  - Each workflow step shows:
+    - Step number with progress indicator
+    - Side-by-side Admin Screen (browser frame) and Champion Screen (phone frame)
+    - Flow arrows between screens with action labels (e.g., "Publish Module", "Submit UGC", "Completion Data")
+    - Mini-UI representations of actual interface elements (metrics, forms, badges, lists)
+- Build passes successfully with zero errors
+
+Stage Summary:
+- New Workflow page added to sidebar navigation (10th page)
+- Provides comprehensive visual reference of all Admin ↔ Champion interactions
+- Uses consistent Sleepwell design system colors
+- Interactive accordion for each workflow section
+- Step-by-step numbered sequences with visual flow arrows
+- Both Admin Dashboard (browser frame) and Champion App (phone frame) mockups shown side by side
+- Ready for senior developer review as a reference document

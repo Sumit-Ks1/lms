@@ -11,6 +11,7 @@ import ReelManagement from '@/components/admin/reel-management';
 import UGCModeration from '@/components/admin/ugc-moderation';
 import Analytics from '@/components/admin/analytics';
 import Settings from '@/components/admin/settings';
+import WorkflowPage from '@/components/admin/workflow-page';
 import { Bell, User, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -26,6 +27,7 @@ const pageTitles: Record<PageId, string> = {
   ugc: 'UGC Moderation',
   analytics: 'Analytics',
   settings: 'Settings',
+  workflow: 'Workflow',
 };
 
 export default function Home() {
@@ -43,6 +45,7 @@ export default function Home() {
       case 'ugc': return <UGCModeration />;
       case 'analytics': return <Analytics />;
       case 'settings': return <Settings />;
+      case 'workflow': return <WorkflowPage />;
       default: return <DashboardOverview />;
     }
   };
