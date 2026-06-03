@@ -46,6 +46,8 @@ import {
   Navigation,
   Eye,
   TrendingUp,
+  Link2,
+  Layers,
 } from 'lucide-react';
 import {
   notificationTemplates,
@@ -110,6 +112,7 @@ export default function Notifications() {
     status: 'Draft' as 'Draft' | 'Scheduled' | 'Sent',
     deliveryType: ['In-App', 'Push'] as ('In-App' | 'Push')[],
     destination: '',
+    customDestination: '',
   });
 
   // History state
@@ -192,12 +195,14 @@ export default function Notifications() {
       status: 'Draft',
       deliveryType: ['In-App', 'Push'],
       destination: '',
+      customDestination: '',
     });
     setBroadcastDialogOpen(true);
   };
 
   const openEditBroadcast = (b: BroadcastNotification) => {
     setEditingBroadcast(b);
+    const isCustomDest = b.destination && !notificationDestinationOptions.filter(d => d !== 'Custom').includes(b.destination);
     setBroadcastForm({
       title: b.title,
       message: b.message,
@@ -208,7 +213,8 @@ export default function Notifications() {
       sendNow: false,
       status: b.status,
       deliveryType: [...b.deliveryType],
-      destination: b.destination,
+      destination: isCustomDest ? 'Custom' : b.destination,
+      customDestination: isCustomDest ? b.destination : '',
     });
     setBroadcastDialogOpen(true);
   };
@@ -222,6 +228,13 @@ export default function Notifications() {
     }));
   };
 
+  const getEffectiveDestination = () => {
+    if (broadcastForm.destination === 'Custom') {
+      return broadcastForm.customDestination.trim();
+    }
+    return broadcastForm.destination;
+  };
+
   const saveBroadcast = () => {
     if (!broadcastForm.title || !broadcastForm.message) {
       toast({ title: 'Validation Error', description: 'Title and message are required.' });
@@ -229,6 +242,11 @@ export default function Notifications() {
     }
     if (broadcastForm.deliveryType.length === 0) {
       toast({ title: 'Validation Error', description: 'Select at least one delivery type (In-App or Push).' });
+      return;
+    }
+    const effectiveDestination = getEffectiveDestination();
+    if (broadcastForm.destination === 'Custom' && !effectiveDestination) {
+      toast({ title: 'Validation Error', description: 'Please enter a custom destination.' });
       return;
     }
     const segment = {
@@ -253,7 +271,7 @@ export default function Notifications() {
               recipientCount: broadcastForm.sendNow ? 2847 : b.recipientCount,
               deliveryRate: broadcastForm.sendNow ? 0 : b.deliveryRate,
               deliveryType: [...broadcastForm.deliveryType],
-              destination: broadcastForm.destination,
+              destination: effectiveDestination,
             }
           : b
       ));
@@ -270,7 +288,7 @@ export default function Notifications() {
         recipientCount: broadcastForm.sendNow ? 2847 : 0,
         deliveryRate: broadcastForm.sendNow ? 0 : 0,
         deliveryType: [...broadcastForm.deliveryType],
-        destination: broadcastForm.destination,
+        destination: effectiveDestination,
       };
       setBroadcasts([...broadcasts, newBroadcast]);
       toast({ title: 'Broadcast Created', description: `"${broadcastForm.title}" has been created.` });
@@ -911,7 +929,7 @@ export default function Notifications() {
               />
             </div>
 
-            {/* Delivery Type Toggle Buttons - In-App & Push */}
+            {/* Delivery Type Toggle Buttons - In-App, Push & Both */}
             <div>
               <Label className="text-xs text-[#7A8599] mb-2 block">Delivery Type</Label>
               <div className="flex items-center gap-2">
@@ -919,8 +937,10 @@ export default function Notifications() {
                   type="button"
                   onClick={() => toggleDeliveryType('In-App')}
                   className={`flex items-center gap-1.5 px-4 py-2 rounded-[10px] text-sm font-medium border-2 transition-all ${
-                    broadcastForm.deliveryType.includes('In-App')
+                    broadcastForm.deliveryType.includes('In-App') && broadcastForm.deliveryType.length === 1
                       ? 'bg-[#5E9A64] text-white border-[#5E9A64] shadow-sm'
+                      : broadcastForm.deliveryType.includes('In-App')
+                      ? 'bg-[#5E9A64]/20 text-[#5E9A64] border-[#5E9A64]'
                       : 'bg-white text-[#7A8599] border-[#E8E0D4] hover:border-[#5E9A64] hover:text-[#5E9A64]'
                   }`}
                 >
@@ -931,19 +951,34 @@ export default function Notifications() {
                   type="button"
                   onClick={() => toggleDeliveryType('Push')}
                   className={`flex items-center gap-1.5 px-4 py-2 rounded-[10px] text-sm font-medium border-2 transition-all ${
-                    broadcastForm.deliveryType.includes('Push')
+                    broadcastForm.deliveryType.includes('Push') && broadcastForm.deliveryType.length === 1
                       ? 'bg-[#6BA5C4] text-white border-[#6BA5C4] shadow-sm'
+                      : broadcastForm.deliveryType.includes('Push')
+                      ? 'bg-[#6BA5C4]/20 text-[#6BA5C4] border-[#6BA5C4]'
                       : 'bg-white text-[#7A8599] border-[#E8E0D4] hover:border-[#6BA5C4] hover:text-[#6BA5C4]'
                   }`}
                 >
                   <Smartphone className="w-4 h-4" />
                   Push
                 </button>
-                {broadcastForm.deliveryType.length === 2 && (
-                  <Badge className="bg-[#F5EFE3] text-[#C49A2A] text-[10px] rounded-full ml-1">
-                    <Monitor className="w-3 h-3 mr-0.5" /><Smartphone className="w-3 h-3 mr-1" />Both channels
-                  </Badge>
-                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (broadcastForm.deliveryType.length === 2) {
+                      setBroadcastForm(prev => ({ ...prev, deliveryType: [] as ('In-App' | 'Push')[] }));
+                    } else {
+                      setBroadcastForm(prev => ({ ...prev, deliveryType: ['In-App', 'Push'] as ('In-App' | 'Push')[] }));
+                    }
+                  }}
+                  className={`flex items-center gap-1.5 px-4 py-2 rounded-[10px] text-sm font-medium border-2 transition-all ${
+                    broadcastForm.deliveryType.length === 2
+                      ? 'bg-[#C49A2A] text-white border-[#C49A2A] shadow-sm'
+                      : 'bg-white text-[#7A8599] border-[#E8E0D4] hover:border-[#C49A2A] hover:text-[#C49A2A]'
+                  }`}
+                >
+                  <Layers className="w-4 h-4" />
+                  Both
+                </button>
               </div>
               {broadcastForm.deliveryType.length === 0 && (
                 <p className="text-[10px] text-[#D45B5B] mt-1">Select at least one delivery type</p>
@@ -955,7 +990,7 @@ export default function Notifications() {
               <Label className="text-xs text-[#7A8599]">Destination <span className="text-[10px] font-normal">(Where the notification navigates to in the app)</span></Label>
               <Select
                 value={broadcastForm.destination}
-                onValueChange={(v) => setBroadcastForm({ ...broadcastForm, destination: v })}
+                onValueChange={(v) => setBroadcastForm({ ...broadcastForm, destination: v, customDestination: v === 'Custom' ? broadcastForm.customDestination : '' })}
               >
                 <SelectTrigger className="mt-1 bg-white border-[#E8E0D4] rounded-[10px] h-9">
                   <div className="flex items-center gap-1.5">
@@ -964,7 +999,7 @@ export default function Notifications() {
                   </div>
                 </SelectTrigger>
                 <SelectContent className="bg-white border-[#E8E0D4] rounded-[10px]">
-                  {notificationDestinationOptions.map((dest) => (
+                  {notificationDestinationOptions.filter(d => d !== 'Custom').map((dest) => (
                     <SelectItem key={dest} value={dest} className="text-xs">
                       <div className="flex items-center gap-1.5">
                         <Navigation className="w-3 h-3 text-[#8B5FBF]" />
@@ -972,15 +1007,53 @@ export default function Notifications() {
                       </div>
                     </SelectItem>
                   ))}
+                  <SelectItem value="Custom" className="text-xs">
+                    <div className="flex items-center gap-1.5">
+                      <Link2 className="w-3 h-3 text-[#C49A2A]" />
+                      Custom
+                    </div>
+                  </SelectItem>
                 </SelectContent>
               </Select>
-              {broadcastForm.destination && (
+
+              {/* Custom Destination Input - shows when "Custom" is selected */}
+              {broadcastForm.destination === 'Custom' && (
+                <div className="mt-2 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Link2 className="w-4 h-4 text-[#C49A2A] shrink-0" />
+                    <Input
+                      value={broadcastForm.customDestination}
+                      onChange={(e) => setBroadcastForm({ ...broadcastForm, customDestination: e.target.value })}
+                      placeholder="Enter custom deep link or screen path (e.g., /modules/ortho-pro)"
+                      className="bg-white border-[#C49A2A] rounded-[10px] h-9 text-sm"
+                    />
+                  </div>
+                  <div className="flex items-start gap-1.5 ml-6">
+                    <Info className="w-3 h-3 text-[#C49A2A] shrink-0 mt-0.5" />
+                    <p className="text-[10px] text-[#7A8599]">
+                      Enter a deep link URL or app screen path. When champions tap the notification, they will be navigated to this destination. Examples: <code className="text-[#8B5FBF]">/modules/ortho-pro</code>, <code className="text-[#8B5FBF]">/reels/123</code>, <code className="text-[#8B5FBF]">/profile/badges</code>
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Destination Preview */}
+              {broadcastForm.destination && broadcastForm.destination !== 'Custom' && (
                 <div className="mt-2 p-2 bg-[#F0E6F8] rounded-[8px] border border-[#8B5FBF]/20">
                   <div className="flex items-center gap-1.5">
                     <Navigation className="w-3.5 h-3.5 text-[#8B5FBF]" />
                     <span className="text-[10px] font-medium text-[#8B5FBF]">Tapping this notification will navigate the champion to:</span>
                   </div>
                   <p className="text-xs font-semibold text-[#1A2744] ml-5 mt-0.5">{broadcastForm.destination}</p>
+                </div>
+              )}
+              {broadcastForm.destination === 'Custom' && broadcastForm.customDestination.trim() && (
+                <div className="mt-2 p-2 bg-[#FFF6DC] rounded-[8px] border border-[#C49A2A]/20">
+                  <div className="flex items-center gap-1.5">
+                    <Link2 className="w-3.5 h-3.5 text-[#C49A2A]" />
+                    <span className="text-[10px] font-medium text-[#C49A2A]">Custom destination:</span>
+                  </div>
+                  <p className="text-xs font-semibold text-[#1A2744] ml-5 mt-0.5">{broadcastForm.customDestination.trim()}</p>
                 </div>
               )}
             </div>

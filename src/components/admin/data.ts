@@ -570,6 +570,7 @@ export const notificationDestinationOptions = [
   "Reels Feed",
   "Notification Center",
   "Custom Deep Link",
+  "Custom",
 ];
 
 // ---------- Analytics ----------
