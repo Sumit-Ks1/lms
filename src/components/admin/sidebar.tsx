@@ -16,6 +16,9 @@ import {
   ChevronRight,
   Moon,
   GitBranch,
+  Video,
+  Users,
+  Bell,
 } from 'lucide-react';
 
 export type PageId =
@@ -26,6 +29,9 @@ export type PageId =
   | 'products'
   | 'reels'
   | 'ugc'
+  | 'videos'
+  | 'champions'
+  | 'notifications'
   | 'analytics'
   | 'settings'
   | 'workflow';
@@ -35,17 +41,40 @@ interface SidebarProps {
   onNavigate: (page: PageId) => void;
 }
 
-const navItems: { id: PageId; label: string; icon: React.ElementType }[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'home', label: 'Home Management', icon: Home },
-  { id: 'learning', label: 'Learning Modules', icon: BookOpen },
-  { id: 'assessments', label: 'Assessments & Rewards', icon: Award },
-  { id: 'products', label: 'Product Catalog', icon: Package },
-  { id: 'reels', label: 'Reel Management', icon: Film },
-  { id: 'ugc', label: 'UGC Moderation', icon: ShieldCheck },
-  { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-  { id: 'settings', label: 'Settings', icon: Settings },
-  { id: 'workflow', label: 'Workflow', icon: GitBranch },
+const navSections: { label: string; items: { id: PageId; label: string; icon: React.ElementType }[] }[] = [
+  {
+    label: 'Overview',
+    items: [
+      { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    ],
+  },
+  {
+    label: 'Content',
+    items: [
+      { id: 'home', label: 'Home Management', icon: Home },
+      { id: 'learning', label: 'Learning Modules', icon: BookOpen },
+      { id: 'assessments', label: 'Assessments & Rewards', icon: Award },
+      { id: 'videos', label: 'Video Library', icon: Video },
+      { id: 'products', label: 'Product Catalog', icon: Package },
+      { id: 'reels', label: 'Reel Management', icon: Film },
+    ],
+  },
+  {
+    label: 'Community',
+    items: [
+      { id: 'ugc', label: 'UGC Moderation', icon: ShieldCheck },
+      { id: 'champions', label: 'Champions', icon: Users },
+      { id: 'notifications', label: 'Notifications', icon: Bell },
+    ],
+  },
+  {
+    label: 'Insights',
+    items: [
+      { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+      { id: 'workflow', label: 'Workflow', icon: GitBranch },
+      { id: 'settings', label: 'Settings', icon: Settings },
+    ],
+  },
 ];
 
 export default function Sidebar({ activePage, onNavigate }: SidebarProps) {
@@ -67,34 +96,45 @@ export default function Sidebar({ activePage, onNavigate }: SidebarProps) {
         {!collapsed && (
           <div className="overflow-hidden">
             <h1 className="text-sm font-bold text-white leading-tight truncate">Sleepwell</h1>
-            <p className="text-[10px] text-[#7A8599] leading-tight truncate">Champion LMS Admin</p>
+            <p className="text-[10px] text-[#7A8599] leading-tight truncate">Super Admin Portal</p>
           </div>
         )}
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-1">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = activePage === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => onNavigate(item.id)}
-              className={cn(
-                'w-full flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm font-medium transition-colors duration-150',
-                'hover:bg-[#2D3E5F]',
-                isActive
-                  ? 'bg-[#5E9A64] text-white hover:bg-[#5E9A64]'
-                  : 'text-[#B0B8C8]'
-              )}
-              title={collapsed ? item.label : undefined}
-            >
-              <Icon className={cn('w-5 h-5 shrink-0', isActive ? 'text-white' : 'text-[#7A8599]')} />
-              {!collapsed && <span className="truncate">{item.label}</span>}
-            </button>
-          );
-        })}
+      <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-4">
+        {navSections.map((section) => (
+          <div key={section.label}>
+            {!collapsed && (
+              <p className="px-3 mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#4A5B7A]">
+                {section.label}
+              </p>
+            )}
+            <div className="space-y-0.5">
+              {section.items.map((item) => {
+                const Icon = item.icon;
+                const isActive = activePage === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => onNavigate(item.id)}
+                    className={cn(
+                      'w-full flex items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium transition-colors duration-150',
+                      'hover:bg-[#2D3E5F]',
+                      isActive
+                        ? 'bg-[#5E9A64] text-white hover:bg-[#5E9A64]'
+                        : 'text-[#B0B8C8]'
+                    )}
+                    title={collapsed ? item.label : undefined}
+                  >
+                    <Icon className={cn('w-5 h-5 shrink-0', isActive ? 'text-white' : 'text-[#7A8599]')} />
+                    {!collapsed && <span className="truncate">{item.label}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </nav>
 
       {/* Collapse Toggle */}

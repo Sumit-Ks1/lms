@@ -9,13 +9,15 @@ import AssessmentsRewards from '@/components/admin/assessments-rewards';
 import ProductCatalog from '@/components/admin/product-catalog';
 import ReelManagement from '@/components/admin/reel-management';
 import UGCModeration from '@/components/admin/ugc-moderation';
+import VideoLibrary from '@/components/admin/video-library';
+import Champions from '@/components/admin/champions';
+import Notifications from '@/components/admin/notifications';
 import Analytics from '@/components/admin/analytics';
 import Settings from '@/components/admin/settings';
 import WorkflowPage from '@/components/admin/workflow-page';
 import { Bell, User, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
 
 const pageTitles: Record<PageId, string> = {
   dashboard: 'Dashboard',
@@ -25,6 +27,9 @@ const pageTitles: Record<PageId, string> = {
   products: 'Product Catalog',
   reels: 'Reel Management',
   ugc: 'UGC Moderation',
+  videos: 'Video Library',
+  champions: 'Champions',
+  notifications: 'Notifications',
   analytics: 'Analytics',
   settings: 'Settings',
   workflow: 'Workflow',
@@ -43,6 +48,9 @@ export default function Home() {
       case 'products': return <ProductCatalog />;
       case 'reels': return <ReelManagement />;
       case 'ugc': return <UGCModeration />;
+      case 'videos': return <VideoLibrary />;
+      case 'champions': return <Champions />;
+      case 'notifications': return <Notifications />;
       case 'analytics': return <Analytics />;
       case 'settings': return <Settings />;
       case 'workflow': return <WorkflowPage />;
@@ -84,7 +92,7 @@ export default function Home() {
               <Menu className="w-5 h-5 text-[#1A2744]" />
             </Button>
             <div className="flex items-center gap-2 text-sm text-[#7A8599]">
-              <span className="text-[#1A2744] font-medium">Admin</span>
+              <span className="text-[#1A2744] font-medium">Super Admin</span>
               <span>/</span>
               <span>{pageTitles[activePage]}</span>
             </div>

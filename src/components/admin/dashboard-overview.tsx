@@ -4,6 +4,7 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import {
   Users,
   BookOpen,
@@ -15,6 +16,14 @@ import {
   Plus,
   Upload,
   CheckCircle,
+  Wifi,
+  Video,
+  CalendarClock,
+  AlertTriangle,
+  Activity,
+  Radio,
+  Play,
+  BarChart3,
 } from 'lucide-react';
 import {
   BarChart,
@@ -44,6 +53,7 @@ import {
   dailyActiveUsers,
   contentStatusBreakdown,
   recentActivity,
+  schedulerStatus,
 } from './data';
 
 const metricCards = [
@@ -72,8 +82,17 @@ const lineChartConfig: ChartConfig = {
 const pieChartConfig: ChartConfig = {
   Published: { label: 'Published', color: '#5E9A64' },
   Draft: { label: 'Draft', color: '#7A8599' },
-  'In Review': { label: 'In Review', color: '#6BA5C4' },
+  Scheduled: { label: 'Scheduled', color: '#6BA5C4' },
+  'In Review': { label: 'In Review', color: '#C49A2A' },
   Archived: { label: 'Archived', color: '#E8E0D4' },
+};
+
+const activityTypeIcon: Record<string, { icon: React.ElementType; color: string; bg: string }> = {
+  learning: { icon: BookOpen, color: '#5E9A64', bg: '#E6F2E8' },
+  ugc: { icon: Video, color: '#6BA5C4', bg: '#E1EFF6' },
+  reward: { icon: Zap, color: '#C49A2A', bg: '#FFF6DC' },
+  assessment: { icon: CheckCircle, color: '#8B5FBF', bg: '#F0E6F8' },
+  reel: { icon: Film, color: '#5E9A64', bg: '#E6F2E8' },
 };
 
 export default function DashboardOverview() {
@@ -84,6 +103,54 @@ export default function DashboardOverview() {
         <h2 className="text-2xl font-bold text-[#1A2744]">Dashboard Overview</h2>
         <p className="text-sm text-[#7A8599] mt-1">Welcome back! Here&apos;s what&apos;s happening with your LMS portal.</p>
       </div>
+
+      {/* Real-Time Signals */}
+      <Card className="bg-[#1A2744] border-none rounded-2xl shadow-sm">
+        <CardContent className="p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <Radio className="w-4 h-4 text-[#5E9A64] animate-pulse" />
+            <span className="text-xs font-semibold text-[#E8E0D4] uppercase tracking-wider">Real-Time Signals</span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="bg-[#2D3E5F] rounded-xl p-3 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-[10px] bg-[#5E9A64]/20 flex items-center justify-center shrink-0">
+                <Wifi className="w-4 h-4 text-[#5E9A64]" />
+              </div>
+              <div>
+                <p className="text-xl font-bold text-white">{dashboardMetrics.liveChampions}</p>
+                <p className="text-[10px] text-[#7A8599]">Champions Online</p>
+              </div>
+            </div>
+            <div className="bg-[#2D3E5F] rounded-xl p-3 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-[10px] bg-[#6BA5C4]/20 flex items-center justify-center shrink-0">
+                <Play className="w-4 h-4 text-[#6BA5C4]" />
+              </div>
+              <div>
+                <p className="text-xl font-bold text-white">{dashboardMetrics.videosProcessing}</p>
+                <p className="text-[10px] text-[#7A8599]">Videos Processing</p>
+              </div>
+            </div>
+            <div className="bg-[#2D3E5F] rounded-xl p-3 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-[10px] bg-[#C49A2A]/20 flex items-center justify-center shrink-0">
+                <CalendarClock className="w-4 h-4 text-[#C49A2A]" />
+              </div>
+              <div>
+                <p className="text-xl font-bold text-white">{dashboardMetrics.scheduledItems}</p>
+                <p className="text-[10px] text-[#7A8599]">Scheduled Items</p>
+              </div>
+            </div>
+            <div className="bg-[#2D3E5F] rounded-xl p-3 flex items-center gap-3 border border-[#D45B5B]/30">
+              <div className="w-9 h-9 rounded-[10px] bg-[#D45B5B]/20 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-4 h-4 text-[#D45B5B]" />
+              </div>
+              <div>
+                <p className="text-xl font-bold text-[#D45B5B]">{dashboardMetrics.failedSchedulers}</p>
+                <p className="text-[10px] text-[#D45B5B]/80">Failed Schedulers</p>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -162,7 +229,7 @@ export default function DashboardOverview() {
         </Card>
       </div>
 
-      {/* Bottom Row: Pie Chart + Activity Feed + Quick Actions */}
+      {/* Bottom Row: Pie Chart + Activity Feed + Scheduler Status */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Content Status Pie */}
         <Card className="bg-[#FFF8ED] border-[#E8E0D4] rounded-2xl shadow-sm">
@@ -194,56 +261,94 @@ export default function DashboardOverview() {
         </Card>
 
         {/* Recent Activity Feed */}
-        <Card className="bg-[#FFF8ED] border-[#E8E0D4] rounded-2xl shadow-sm lg:col-span-1">
+        <Card className="bg-[#FFF8ED] border-[#E8E0D4] rounded-2xl shadow-sm">
           <CardHeader className="pb-2">
             <CardTitle className="text-base font-semibold text-[#1A2744]">Recent Activity</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-3 max-h-[260px] overflow-y-auto pr-1">
-              {recentActivity.map((activity) => (
-                <div key={activity.id} className="flex items-start gap-3">
-                  <Avatar className="w-8 h-8 shrink-0">
-                    <AvatarFallback className="bg-[#E6F2E8] text-[#5E9A64] text-[10px] font-semibold">
-                      {activity.avatar}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs text-[#1A2744]">
-                      <span className="font-semibold">{activity.user}</span>{' '}
-                      {activity.action}{' '}
-                      <span className="font-medium text-[#5E9A64]">{activity.target}</span>
-                    </p>
-                    <p className="text-[10px] text-[#7A8599] mt-0.5">{activity.time}</p>
+              {recentActivity.map((activity) => {
+                const typeInfo = activityTypeIcon[activity.type] || activityTypeIcon.learning;
+                const TypeIcon = typeInfo.icon;
+                return (
+                  <div key={activity.id} className="flex items-start gap-3">
+                    <div
+                      className="w-8 h-8 rounded-[8px] flex items-center justify-center shrink-0"
+                      style={{ backgroundColor: typeInfo.bg }}
+                    >
+                      <TypeIcon className="w-3.5 h-3.5" style={{ color: typeInfo.color }} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs text-[#1A2744]">
+                        <span className="font-semibold">{activity.user}</span>{' '}
+                        {activity.action}{' '}
+                        <span className="font-medium text-[#5E9A64]">{activity.target}</span>
+                      </p>
+                      <p className="text-[10px] text-[#7A8599] mt-0.5">{activity.time}</p>
+                    </div>
                   </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Scheduler Status */}
+        <Card className="bg-[#FFF8ED] border-[#E8E0D4] rounded-2xl shadow-sm">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base font-semibold text-[#1A2744]">Scheduler Status</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2.5 max-h-[260px] overflow-y-auto pr-1">
+              {schedulerStatus.map((item) => (
+                <div key={item.id} className="flex items-center gap-3 p-2 rounded-xl bg-white/60 border border-[#E8E0D4]/50">
+                  <div className={`w-8 h-8 rounded-[8px] flex items-center justify-center shrink-0 ${
+                    item.status === 'Missed' ? 'bg-[#D45B5B]/10' : 'bg-[#C49A2A]/10'
+                  }`}>
+                    <CalendarClock className={`w-4 h-4 ${
+                      item.status === 'Missed' ? 'text-[#D45B5B]' : 'text-[#C49A2A]'
+                    }`} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium text-[#1A2744] truncate">{item.item}</p>
+                    <p className="text-[10px] text-[#7A8599]">{item.scheduledAt} · {item.action}</p>
+                  </div>
+                  <Badge className={`shrink-0 text-[9px] px-1.5 py-0 h-5 rounded-full ${
+                    item.status === 'Missed'
+                      ? 'bg-[#FDE8E8] text-[#D45B5B] hover:bg-[#FDE8E8]'
+                      : 'bg-[#FFF6DC] text-[#C49A2A] hover:bg-[#FFF6DC]'
+                  }`}>
+                    {item.status}
+                  </Badge>
                 </div>
               ))}
             </div>
           </CardContent>
         </Card>
-
-        {/* Quick Actions */}
-        <Card className="bg-[#FFF8ED] border-[#E8E0D4] rounded-2xl shadow-sm">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base font-semibold text-[#1A2744]">Quick Actions</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              <Button className="w-full justify-start gap-2 bg-[#5E9A64] hover:bg-[#3D6B42] text-white rounded-[10px]">
-                <Plus className="w-4 h-4" /> Add Learning Module
-              </Button>
-              <Button className="w-full justify-start gap-2 bg-[#6BA5C4] hover:bg-[#5A8FA8] text-white rounded-[10px]">
-                <Upload className="w-4 h-4" /> Upload Reel
-              </Button>
-              <Button className="w-full justify-start gap-2 bg-[#C49A2A] hover:bg-[#A88325] text-white rounded-[10px]">
-                <CheckCircle className="w-4 h-4" /> Review UGC
-              </Button>
-              <Button variant="outline" className="w-full justify-start gap-2 border-[#E8E0D4] text-[#1A2744] hover:bg-[#F5EFE3] rounded-[10px]">
-                <BookOpen className="w-4 h-4" /> View Analytics
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
       </div>
+
+      {/* Quick Actions */}
+      <Card className="bg-[#FFF8ED] border-[#E8E0D4] rounded-2xl shadow-sm">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base font-semibold text-[#1A2744]">Quick Actions</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <Button className="w-full justify-start gap-2 bg-[#5E9A64] hover:bg-[#3D6B42] text-white rounded-[10px] h-11">
+              <Plus className="w-4 h-4" /> Add Learning Module
+            </Button>
+            <Button className="w-full justify-start gap-2 bg-[#6BA5C4] hover:bg-[#5A8FA8] text-white rounded-[10px] h-11">
+              <Upload className="w-4 h-4" /> Upload Reel
+            </Button>
+            <Button className="w-full justify-start gap-2 bg-[#C49A2A] hover:bg-[#A88325] text-white rounded-[10px] h-11">
+              <CheckCircle className="w-4 h-4" /> Review UGC
+            </Button>
+            <Button className="w-full justify-start gap-2 bg-[#1A2744] hover:bg-[#2D3E5F] text-white rounded-[10px] h-11">
+              <BarChart3 className="w-4 h-4" /> View Analytics
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

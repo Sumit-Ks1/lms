@@ -1,5 +1,6 @@
 // ============================================================
 // Mock Data for Sleepwell Champion LMS Admin Dashboard
+// Comprehensive Super Admin Portal — Blueprint v2.0
 // ============================================================
 
 // ---------- Dashboard Overview ----------
@@ -10,6 +11,10 @@ export const dashboardMetrics = {
   avgXP: 1240,
   reelsPublished: 186,
   ugcPending: 34,
+  videosProcessing: 5,
+  scheduledItems: 18,
+  liveChampions: 142,
+  failedSchedulers: 2,
 };
 
 export const weeklyModulesCompleted = [
@@ -36,20 +41,44 @@ export const dailyActiveUsers = [
 export const contentStatusBreakdown = [
   { name: "Published", value: 128, fill: "#5E9A64" },
   { name: "Draft", value: 45, fill: "#7A8599" },
-  { name: "In Review", value: 22, fill: "#6BA5C4" },
+  { name: "Scheduled", value: 18, fill: "#6BA5C4" },
+  { name: "In Review", value: 22, fill: "#C49A2A" },
   { name: "Archived", value: 18, fill: "#E8E0D4" },
 ];
 
 export const recentActivity = [
-  { id: 1, user: "Priya Sharma", action: "completed module", target: "Mattress 101 - Basics", time: "2 min ago", avatar: "PS" },
-  { id: 2, user: "Rahul Verma", action: "submitted reel for", target: "Orthopedic Pro Series", time: "15 min ago", avatar: "RV" },
-  { id: 3, user: "Anita Desai", action: "earned badge", target: "Product Expert Gold", time: "1 hr ago", avatar: "AD" },
-  { id: 4, user: "Vikram Singh", action: "passed assessment", target: "Sleep Science Quiz", time: "2 hrs ago", avatar: "VS" },
-  { id: 5, user: "Meera Patel", action: "published reel", target: "Latex Plus Features", time: "3 hrs ago", avatar: "MP" },
-  { id: 6, user: "Arjun Kumar", action: "completed module", target: "Customer Handling", time: "4 hrs ago", avatar: "AK" },
-  { id: 7, user: "Sneha Reddy", action: "achieved", target: "Top Performer - Week 8", time: "5 hrs ago", avatar: "SR" },
-  { id: 8, user: "Deepak Joshi", action: "submitted UGC for", target: "Spring Mattress Range", time: "6 hrs ago", avatar: "DJ" },
+  { id: 1, user: "Priya Sharma", action: "completed module", target: "Mattress 101 - Basics", time: "2 min ago", avatar: "PS", type: "learning" as const },
+  { id: 2, user: "Rahul Verma", action: "submitted reel for", target: "Orthopedic Pro Series", time: "15 min ago", avatar: "RV", type: "ugc" as const },
+  { id: 3, user: "Anita Desai", action: "earned badge", target: "Product Expert Gold", time: "1 hr ago", avatar: "AD", type: "reward" as const },
+  { id: 4, user: "Vikram Singh", action: "passed assessment", target: "Sleep Science Quiz", time: "2 hrs ago", avatar: "VS", type: "assessment" as const },
+  { id: 5, user: "Meera Patel", action: "published reel", target: "Latex Plus Features", time: "3 hrs ago", avatar: "MP", type: "reel" as const },
+  { id: 6, user: "Arjun Kumar", action: "completed module", target: "Customer Handling", time: "4 hrs ago", avatar: "AK", type: "learning" as const },
+  { id: 7, user: "Sneha Reddy", action: "achieved", target: "Top Performer - Week 8", time: "5 hrs ago", avatar: "SR", type: "reward" as const },
+  { id: 8, user: "Deepak Joshi", action: "submitted UGC for", target: "Spring Mattress Range", time: "6 hrs ago", avatar: "DJ", type: "ugc" as const },
 ];
+
+export const schedulerStatus = [
+  { id: 1, item: "Ortho Pro Launch Training", type: "Module", scheduledAt: "2026-06-05 09:00 AM", action: "Publish", status: "Pending" as const },
+  { id: 2, item: "Summer Sale Reel", type: "Reel", scheduledAt: "2026-06-10 10:00 AM", action: "Publish", status: "Pending" as const },
+  { id: 3, item: "Warranty Policy Update", type: "Recommendation", scheduledAt: "2026-06-15 08:00 AM", action: "Publish", status: "Pending" as const },
+  { id: 4, item: "Price Revision Video", type: "Urgent Video", scheduledAt: "2026-06-05 06:00 AM", action: "Expire", status: "Pending" as const },
+  { id: 5, item: "Old Campaign Module", type: "Module", scheduledAt: "2026-06-01 11:59 PM", action: "Archive", status: "Missed" as const },
+];
+
+// ---------- Target Segment Type ----------
+export type TargetSegment = {
+  regions: string[];
+  tiers: string[];
+  roles: string[];
+  languages: string[];
+  experienceLevel: string[];
+};
+
+export const regionOptions = ["North", "South", "East", "West", "All India"];
+export const tierOptions = ["Gold", "Silver", "Bronze", "All"];
+export const roleOptions = ["Sales Rep", "Dealer", "Distributor", "Field Manager"];
+export const languageOptions = ["Hindi", "English", "Tamil", "Telugu", "Kannada", "Malayalam", "Bengali", "Marathi", "Gujarati", "Punjabi"];
+export const experienceOptions = ["New (0-3 months)", "Mid (3-12 months)", "Veteran (1+ year)"];
 
 // ---------- Home Management ----------
 export type Recommendation = {
@@ -58,35 +87,45 @@ export type Recommendation = {
   category: string;
   priority: "High" | "Medium" | "Low";
   targetGroup: string;
+  targetSegment: TargetSegment;
   scheduledDate: string;
   expiry: string;
   status: "Active" | "Scheduled" | "Expired" | "Draft";
+  ctaLabel: string;
+  linkedContent: string;
+  bannerImage: string;
 };
 
 export const recommendations: Recommendation[] = [
-  { id: 1, title: "New Ortho Pro Launch Training", category: "Product Training", priority: "High", targetGroup: "All Champions", scheduledDate: "2026-06-05", expiry: "2026-07-05", status: "Active" },
-  { id: 2, title: "Summer Sale Pitch Tips", category: "Sales Strategy", priority: "High", targetGroup: "Tier 2+", scheduledDate: "2026-06-10", expiry: "2026-08-31", status: "Scheduled" },
-  { id: 3, title: "Customer Objection Handling", category: "Soft Skills", priority: "Medium", targetGroup: "New Champions", scheduledDate: "2026-06-01", expiry: "2026-06-30", status: "Active" },
-  { id: 4, title: "Warranty Policy Update", category: "Compliance", priority: "Low", targetGroup: "All Champions", scheduledDate: "2026-06-15", expiry: "2026-12-31", status: "Scheduled" },
-  { id: 5, title: "Festival Season Preparation", category: "Sales Strategy", priority: "Medium", targetGroup: "All Champions", scheduledDate: "2026-05-01", expiry: "2026-05-31", status: "Expired" },
-  { id: 6, title: "Digital Catalog Walkthrough", category: "Product Training", priority: "Low", targetGroup: "New Champions", scheduledDate: "2026-06-20", expiry: "2026-09-20", status: "Draft" },
+  { id: 1, title: "New Ortho Pro Launch Training", category: "Product Training", priority: "High", targetGroup: "All Champions", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: ["Hindi", "English"], experienceLevel: [...experienceOptions] }, scheduledDate: "2026-06-05", expiry: "2026-07-05", status: "Active", ctaLabel: "Watch Now", linkedContent: "Orthopedic Mattress Deep Dive", bannerImage: "" },
+  { id: 2, title: "Summer Sale Pitch Tips", category: "Sales Strategy", priority: "High", targetGroup: "Tier 2+", targetSegment: { regions: ["North", "West"], tiers: ["Gold", "Silver"], roles: ["Sales Rep", "Dealer"], languages: ["Hindi", "English"], experienceLevel: ["Mid (3-12 months)", "Veteran (1+ year)"] }, scheduledDate: "2026-06-10", expiry: "2026-08-31", status: "Scheduled", ctaLabel: "Start Quiz", linkedContent: "Sales Pitch Workshop", bannerImage: "" },
+  { id: 3, title: "Customer Objection Handling", category: "Soft Skills", priority: "Medium", targetGroup: "New Champions", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: ["Hindi", "English", "Tamil"], experienceLevel: ["New (0-3 months)"] }, scheduledDate: "2026-06-01", expiry: "2026-06-30", status: "Active", ctaLabel: "Learn Now", linkedContent: "Customer Handling Masterclass", bannerImage: "" },
+  { id: 4, title: "Warranty Policy Update", category: "Compliance", priority: "Low", targetGroup: "All Champions", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: languageOptions, experienceLevel: [...experienceOptions] }, scheduledDate: "2026-06-15", expiry: "2026-12-31", status: "Scheduled", ctaLabel: "Read Now", linkedContent: "Warranty & Returns Process", bannerImage: "" },
+  { id: 5, title: "Festival Season Preparation", category: "Sales Strategy", priority: "Medium", targetGroup: "All Champions", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: ["Hindi", "English"], experienceLevel: [...experienceOptions] }, scheduledDate: "2026-05-01", expiry: "2026-05-31", status: "Expired", ctaLabel: "Start Training", linkedContent: "Seasonal Campaign Training", bannerImage: "" },
+  { id: 6, title: "Digital Catalog Walkthrough", category: "Product Training", priority: "Low", targetGroup: "New Champions", targetSegment: { regions: ["South"], tiers: ["Bronze"], roles: ["Sales Rep"], languages: ["Tamil", "Telugu"], experienceLevel: ["New (0-3 months)"] }, scheduledDate: "2026-06-20", expiry: "2026-09-20", status: "Draft", ctaLabel: "View Catalog", linkedContent: "Product Comparison Guide", bannerImage: "" },
 ];
 
 export type UrgentVideo = {
   id: number;
   title: string;
+  videoSource: string;
   urgencyLevel: "Critical" | "Important" | "Informational";
   pinStatus: boolean;
   scheduledVisibility: string;
   status: "Live" | "Scheduled" | "Expired";
+  acknowledgeRequired: boolean;
+  autoDismiss: boolean;
+  autoDismissHours: number;
+  notificationPush: boolean;
+  targetSegment: TargetSegment;
 };
 
 export const urgentVideos: UrgentVideo[] = [
-  { id: 1, title: "Product Recall: DreamLite Supreme", urgencyLevel: "Critical", pinStatus: true, scheduledVisibility: "2026-06-02 to 2026-06-09", status: "Live" },
-  { id: 2, title: "Price Revision - Effective June 10", urgencyLevel: "Important", pinStatus: true, scheduledVisibility: "2026-06-05 to 2026-06-20", status: "Scheduled" },
-  { id: 3, title: "New Store Opening Protocol", urgencyLevel: "Informational", pinStatus: false, scheduledVisibility: "2026-06-08 to 2026-07-08", status: "Scheduled" },
-  { id: 4, title: "Quarterly Target Update Q3", urgencyLevel: "Important", pinStatus: true, scheduledVisibility: "2026-06-01 to 2026-06-30", status: "Live" },
-  { id: 5, title: "Competitor Alert: Refresh Foam Launch", urgencyLevel: "Critical", pinStatus: false, scheduledVisibility: "2026-05-25 to 2026-06-05", status: "Expired" },
+  { id: 1, title: "Product Recall: DreamLite Supreme", videoSource: "video-1", urgencyLevel: "Critical", pinStatus: true, scheduledVisibility: "2026-06-02 to 2026-06-09", status: "Live", acknowledgeRequired: true, autoDismiss: false, autoDismissHours: 0, notificationPush: true, targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: languageOptions, experienceLevel: [...experienceOptions] } },
+  { id: 2, title: "Price Revision - Effective June 10", videoSource: "video-2", urgencyLevel: "Important", pinStatus: true, scheduledVisibility: "2026-06-05 to 2026-06-20", status: "Scheduled", acknowledgeRequired: true, autoDismiss: true, autoDismissHours: 48, notificationPush: true, targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: ["Hindi", "English"], experienceLevel: [...experienceOptions] } },
+  { id: 3, title: "New Store Opening Protocol", videoSource: "video-3", urgencyLevel: "Informational", pinStatus: false, scheduledVisibility: "2026-06-08 to 2026-07-08", status: "Scheduled", acknowledgeRequired: false, autoDismiss: true, autoDismissHours: 24, notificationPush: false, targetSegment: { regions: ["North"], tiers: ["Gold", "Silver"], roles: ["Dealer", "Distributor"], languages: ["Hindi", "English"], experienceLevel: [...experienceOptions] } },
+  { id: 4, title: "Quarterly Target Update Q3", videoSource: "video-4", urgencyLevel: "Important", pinStatus: true, scheduledVisibility: "2026-06-01 to 2026-06-30", status: "Live", acknowledgeRequired: true, autoDismiss: false, autoDismissHours: 0, notificationPush: true, targetSegment: { regions: ["All India"], tiers: ["Gold", "Silver"], roles: ["Sales Rep", "Field Manager"], languages: ["Hindi", "English"], experienceLevel: [...experienceOptions] } },
+  { id: 5, title: "Competitor Alert: Refresh Foam Launch", videoSource: "video-5", urgencyLevel: "Critical", pinStatus: false, scheduledVisibility: "2026-05-25 to 2026-06-05", status: "Expired", acknowledgeRequired: true, autoDismiss: false, autoDismissHours: 0, notificationPush: true, targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: languageOptions, experienceLevel: [...experienceOptions] } },
 ];
 
 // ---------- Learning Modules ----------
@@ -96,49 +135,105 @@ export type LearningModule = {
   category: string;
   type: "Video" | "PDF" | "Quiz" | "Mixed";
   xpReward: number;
-  status: "Draft" | "Review" | "Published" | "Archived";
+  status: "Draft" | "Review" | "Published" | "Scheduled" | "Archived";
   completionRate: number;
   description: string;
+  scheduledAt: string;
+  expiresAt: string;
+  publishedAt: string;
+  targetSegment: TargetSegment;
+  mandatory: boolean;
+  order: number;
+  language: string[];
+  videoId: number | null;
+  quizId: number | null;
+  version: number;
+  thumbnailOverride: string;
 };
 
 export const learningModules: LearningModule[] = [
-  { id: 1, title: "Mattress Fundamentals 101", category: "Product Knowledge", type: "Video", xpReward: 50, status: "Published", completionRate: 82, description: "Introduction to mattress types, materials, and construction." },
-  { id: 2, title: "Orthopedic Mattress Deep Dive", category: "Product Knowledge", type: "Mixed", xpReward: 100, status: "Published", completionRate: 68, description: "Comprehensive guide to orthopedic mattress features and benefits." },
-  { id: 3, title: "Sleep Science Basics", category: "Science", type: "Video", xpReward: 75, status: "Published", completionRate: 74, description: "Understanding sleep cycles, ergonomics, and health benefits." },
-  { id: 4, title: "Customer Handling Masterclass", category: "Soft Skills", type: "Video", xpReward: 80, status: "Published", completionRate: 91, description: "Techniques for handling customer queries and objections." },
-  { id: 5, title: "Sales Pitch Workshop", category: "Sales", type: "Quiz", xpReward: 120, status: "Review", completionRate: 0, description: "Interactive workshop on crafting effective sales pitches." },
-  { id: 6, title: "Product Comparison Guide", category: "Product Knowledge", type: "PDF", xpReward: 40, status: "Draft", completionRate: 0, description: "Detailed comparison of Sleepwell product ranges." },
-  { id: 7, title: "Warranty & Returns Process", category: "Compliance", type: "PDF", xpReward: 30, status: "Published", completionRate: 56, description: "Complete guide to warranty claims and return processing." },
-  { id: 8, title: "Advanced Selling Techniques", category: "Sales", type: "Mixed", xpReward: 150, status: "Draft", completionRate: 0, description: "Advanced strategies for premium product selling." },
-  { id: 9, title: "Latex Technology Overview", category: "Product Knowledge", type: "Video", xpReward: 60, status: "Published", completionRate: 63, description: "Deep dive into latex mattress technology and benefits." },
-  { id: 10, title: "Seasonal Campaign Training", category: "Sales", type: "Mixed", xpReward: 90, status: "Archived", completionRate: 45, description: "Training for seasonal promotional campaigns." },
+  { id: 1, title: "Mattress Fundamentals 101", category: "Product Knowledge", type: "Video", xpReward: 50, status: "Published", completionRate: 82, description: "Introduction to mattress types, materials, and construction.", scheduledAt: "", expiresAt: "", publishedAt: "2026-05-15", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: ["Hindi", "English"], experienceLevel: [...experienceOptions] }, mandatory: false, order: 1, language: ["Hindi", "English"], videoId: 1, quizId: 1, version: 3, thumbnailOverride: "" },
+  { id: 2, title: "Orthopedic Mattress Deep Dive", category: "Product Knowledge", type: "Mixed", xpReward: 100, status: "Published", completionRate: 68, description: "Comprehensive guide to orthopedic mattress features and benefits.", scheduledAt: "", expiresAt: "", publishedAt: "2026-05-20", targetSegment: { regions: ["All India"], tiers: ["Gold", "Silver"], roles: ["Sales Rep", "Dealer"], languages: ["Hindi", "English", "Tamil"], experienceLevel: [...experienceOptions] }, mandatory: true, order: 2, language: ["Hindi", "English", "Tamil"], videoId: 2, quizId: 2, version: 2, thumbnailOverride: "" },
+  { id: 3, title: "Sleep Science Basics", category: "Science", type: "Video", xpReward: 75, status: "Published", completionRate: 74, description: "Understanding sleep cycles, ergonomics, and health benefits.", scheduledAt: "", expiresAt: "", publishedAt: "2026-05-18", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: ["English"], experienceLevel: [...experienceOptions] }, mandatory: false, order: 3, language: ["English"], videoId: 3, quizId: 3, version: 1, thumbnailOverride: "" },
+  { id: 4, title: "Customer Handling Masterclass", category: "Soft Skills", type: "Video", xpReward: 80, status: "Published", completionRate: 91, description: "Techniques for handling customer queries and objections.", scheduledAt: "", expiresAt: "", publishedAt: "2026-05-10", targetSegment: { regions: ["All India"], tiers: ["All"], roles: ["Sales Rep"], languages: ["Hindi", "English"], experienceLevel: [...experienceOptions] }, mandatory: true, order: 4, language: ["Hindi", "English"], videoId: 4, quizId: 4, version: 4, thumbnailOverride: "" },
+  { id: 5, title: "Sales Pitch Workshop", category: "Sales", type: "Quiz", xpReward: 120, status: "Review", completionRate: 0, description: "Interactive workshop on crafting effective sales pitches.", scheduledAt: "", expiresAt: "", publishedAt: "", targetSegment: { regions: ["All India"], tiers: ["All"], roles: ["Sales Rep", "Dealer"], languages: ["Hindi", "English"], experienceLevel: ["Mid (3-12 months)", "Veteran (1+ year)"] }, mandatory: false, order: 5, language: ["Hindi", "English"], videoId: null, quizId: 5, version: 1, thumbnailOverride: "" },
+  { id: 6, title: "Product Comparison Guide", category: "Product Knowledge", type: "PDF", xpReward: 40, status: "Draft", completionRate: 0, description: "Detailed comparison of Sleepwell product ranges.", scheduledAt: "", expiresAt: "", publishedAt: "", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: ["English"], experienceLevel: [...experienceOptions] }, mandatory: false, order: 6, language: ["English"], videoId: null, quizId: null, version: 1, thumbnailOverride: "" },
+  { id: 7, title: "Warranty & Returns Process", category: "Compliance", type: "PDF", xpReward: 30, status: "Published", completionRate: 56, description: "Complete guide to warranty claims and return processing.", scheduledAt: "", expiresAt: "", publishedAt: "2026-04-20", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: languageOptions, experienceLevel: [...experienceOptions] }, mandatory: true, order: 7, language: ["Hindi", "English"], videoId: null, quizId: 7, version: 2, thumbnailOverride: "" },
+  { id: 8, title: "Advanced Selling Techniques", category: "Sales", type: "Mixed", xpReward: 150, status: "Scheduled", completionRate: 0, description: "Advanced strategies for premium product selling.", scheduledAt: "2026-06-15 09:00", expiresAt: "2026-09-15", publishedAt: "", targetSegment: { regions: ["North", "West"], tiers: ["Gold"], roles: ["Sales Rep", "Field Manager"], languages: ["Hindi", "English"], experienceLevel: ["Veteran (1+ year)"] }, mandatory: false, order: 8, language: ["Hindi", "English"], videoId: 5, quizId: 8, version: 1, thumbnailOverride: "" },
+  { id: 9, title: "Latex Technology Overview", category: "Product Knowledge", type: "Video", xpReward: 60, status: "Published", completionRate: 63, description: "Deep dive into latex mattress technology and benefits.", scheduledAt: "", expiresAt: "", publishedAt: "2026-05-22", targetSegment: { regions: ["South", "West"], tiers: ["Gold", "Silver"], roles: roleOptions, languages: ["English", "Tamil", "Hindi"], experienceLevel: [...experienceOptions] }, mandatory: false, order: 9, language: ["English", "Tamil", "Hindi"], videoId: 6, quizId: null, version: 1, thumbnailOverride: "" },
+  { id: 10, title: "Seasonal Campaign Training", category: "Sales", type: "Mixed", xpReward: 90, status: "Archived", completionRate: 45, description: "Training for seasonal promotional campaigns.", scheduledAt: "", expiresAt: "", publishedAt: "2026-03-01", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: ["Hindi", "English"], experienceLevel: [...experienceOptions] }, mandatory: false, order: 10, language: ["Hindi", "English"], videoId: null, quizId: null, version: 3, thumbnailOverride: "" },
 ];
 
 export const moduleCategories = [
   "All", "Product Knowledge", "Science", "Soft Skills", "Sales", "Compliance"
 ];
 
+// ---------- Video Library ----------
+export type VideoAsset = {
+  id: number;
+  originalName: string;
+  storagePath: string;
+  cdnUrl: string;
+  duration: number; // seconds
+  resolution: string;
+  codec: string;
+  fileSizeMb: number;
+  thumbnailUrl: string;
+  language: string;
+  uploadedAt: string;
+  processedAt: string;
+  status: "uploading" | "processing" | "ready" | "error";
+  tags: string[];
+  usageCount: number;
+  fps: number;
+  audioChannels: number;
+  uploadedBy: string;
+};
+
+export const videoAssets: VideoAsset[] = [
+  { id: 1, originalName: "mattress-fundamentals-v3.mp4", storagePath: "/videos/mattress-fundamentals-v3.mp4", cdnUrl: "https://cdn.sleepwell.com/videos/mattress-fundamentals.mp4", duration: 272, resolution: "1920x1080", codec: "H.264", fileSizeMb: 48.3, thumbnailUrl: "", language: "Hindi", uploadedAt: "2026-05-10 3:42 PM", processedAt: "2026-05-10 3:44 PM", status: "ready", tags: ["mattress", "basics", "fundamentals"], usageCount: 2, fps: 30, audioChannels: 2, uploadedBy: "Admin Priya" },
+  { id: 2, originalName: "ortho-pro-deep-dive.mp4", storagePath: "/videos/ortho-pro-deep-dive.mp4", cdnUrl: "https://cdn.sleepwell.com/videos/ortho-pro-deep-dive.mp4", duration: 540, resolution: "1920x1080", codec: "H.264", fileSizeMb: 102.5, thumbnailUrl: "", language: "Hindi", uploadedAt: "2026-05-12 10:15 AM", processedAt: "2026-05-12 10:19 AM", status: "ready", tags: ["ortho", "premium", "deep-dive"], usageCount: 3, fps: 30, audioChannels: 2, uploadedBy: "Admin Ravi" },
+  { id: 3, originalName: "sleep-science-basics.mp4", storagePath: "/videos/sleep-science-basics.mp4", cdnUrl: "https://cdn.sleepwell.com/videos/sleep-science-basics.mp4", duration: 360, resolution: "1280x720", codec: "H.264", fileSizeMb: 35.8, thumbnailUrl: "", language: "English", uploadedAt: "2026-05-14 2:30 PM", processedAt: "2026-05-14 2:32 PM", status: "ready", tags: ["science", "sleep", "health"], usageCount: 1, fps: 24, audioChannels: 2, uploadedBy: "Admin Priya" },
+  { id: 4, originalName: "customer-handling.mp4", storagePath: "/videos/customer-handling.mp4", cdnUrl: "https://cdn.sleepwell.com/videos/customer-handling.mp4", duration: 420, resolution: "1920x1080", codec: "H.264", fileSizeMb: 78.2, thumbnailUrl: "", language: "Hindi", uploadedAt: "2026-05-08 11:00 AM", processedAt: "2026-05-08 11:04 AM", status: "ready", tags: ["soft-skills", "customer", "handling"], usageCount: 2, fps: 30, audioChannels: 2, uploadedBy: "Admin Neha" },
+  { id: 5, originalName: "advanced-selling.mp4", storagePath: "/videos/advanced-selling.mp4", cdnUrl: "https://cdn.sleepwell.com/videos/advanced-selling.mp4", duration: 680, resolution: "1920x1080", codec: "H.264", fileSizeMb: 135.7, thumbnailUrl: "", language: "English", uploadedAt: "2026-05-25 4:00 PM", processedAt: "2026-05-25 4:06 PM", status: "ready", tags: ["sales", "advanced", "premium"], usageCount: 1, fps: 30, audioChannels: 2, uploadedBy: "Admin Ravi" },
+  { id: 6, originalName: "latex-technology-overview.mp4", storagePath: "/videos/latex-technology-overview.mp4", cdnUrl: "https://cdn.sleepwell.com/videos/latex-technology.mp4", duration: 310, resolution: "1280x720", codec: "H.264", fileSizeMb: 42.1, thumbnailUrl: "", language: "English", uploadedAt: "2026-05-20 9:30 AM", processedAt: "2026-05-20 9:33 AM", status: "ready", tags: ["latex", "technology", "natural"], usageCount: 1, fps: 24, audioChannels: 2, uploadedBy: "Admin Priya" },
+  { id: 7, originalName: "product-recall-notice.mp4", storagePath: "/videos/product-recall-notice.mp4", cdnUrl: "https://cdn.sleepwell.com/videos/product-recall.mp4", duration: 120, resolution: "1920x1080", codec: "H.264", fileSizeMb: 22.4, thumbnailUrl: "", language: "Hindi", uploadedAt: "2026-06-01 8:00 AM", processedAt: "2026-06-01 8:01 AM", status: "ready", tags: ["urgent", "recall", "critical"], usageCount: 1, fps: 30, audioChannels: 2, uploadedBy: "Admin Ravi" },
+  { id: 8, originalName: "summer-reel-upload.mp4", storagePath: "/videos/summer-reel-upload.mp4", cdnUrl: "", duration: 0, resolution: "", codec: "", fileSizeMb: 56.2, thumbnailUrl: "", language: "", uploadedAt: "2026-06-02 5:00 PM", processedAt: "", status: "processing", tags: ["summer", "sale", "reel"], usageCount: 0, fps: 0, audioChannels: 0, uploadedBy: "Admin Neha" },
+  { id: 9, originalName: "demo-corrupted-file.avi", storagePath: "/videos/demo-corrupted-file.avi", cdnUrl: "", duration: 0, resolution: "", codec: "", fileSizeMb: 28.9, thumbnailUrl: "", language: "", uploadedAt: "2026-06-01 3:00 PM", processedAt: "", status: "error", tags: ["demo", "test"], usageCount: 0, fps: 0, audioChannels: 0, uploadedBy: "Admin Amit" },
+];
+
 // ---------- Assessments & Rewards ----------
 export type Assessment = {
   id: number;
   title: string;
-  type: "Quiz" | "Flashcard" | "MCQ" | "Scenario";
+  type: "MCQ" | "True/False" | "Scenario" | "Flashcard" | "Quiz";
   module: string;
   questionsCount: number;
   passPercent: number;
   xpReward: number;
   status: "Active" | "Draft" | "Archived";
+  retryPolicy: "Unlimited" | "Max 3" | "Max 5";
+  retryCooldownHours: number;
+  timerMinutes: number;
+  shuffleQuestions: boolean;
+  shuffleOptions: boolean;
+  showAnswersAfter: "Never" | "After attempt" | "After pass";
+  xpTrigger: "On completion" | "On pass only" | "Partial XP";
+  certificate: boolean;
+  availabilityWindow: "Always" | "Scheduled";
+  scheduledStart: string;
+  scheduledEnd: string;
 };
 
 export const assessments: Assessment[] = [
-  { id: 1, title: "Mattress 101 Quiz", type: "Quiz", module: "Mattress Fundamentals 101", questionsCount: 15, passPercent: 70, xpReward: 50, status: "Active" },
-  { id: 2, title: "Ortho Pro Assessment", type: "MCQ", module: "Orthopedic Mattress Deep Dive", questionsCount: 20, passPercent: 75, xpReward: 100, status: "Active" },
-  { id: 3, title: "Sleep Science Flashcards", type: "Flashcard", module: "Sleep Science Basics", questionsCount: 30, passPercent: 60, xpReward: 75, status: "Active" },
-  { id: 4, title: "Customer Scenario Test", type: "Scenario", module: "Customer Handling Masterclass", questionsCount: 10, passPercent: 80, xpReward: 80, status: "Active" },
-  { id: 5, title: "Sales Pitch Evaluation", type: "Quiz", module: "Sales Pitch Workshop", questionsCount: 12, passPercent: 70, xpReward: 120, status: "Draft" },
-  { id: 6, title: "Product Knowledge Sprint", type: "MCQ", module: "Product Comparison Guide", questionsCount: 25, passPercent: 65, xpReward: 40, status: "Active" },
-  { id: 7, title: "Warranty Process Quiz", type: "Quiz", module: "Warranty & Returns Process", questionsCount: 10, passPercent: 80, xpReward: 30, status: "Active" },
-  { id: 8, title: "Advanced Sales Scenario", type: "Scenario", module: "Advanced Selling Techniques", questionsCount: 8, passPercent: 85, xpReward: 150, status: "Draft" },
+  { id: 1, title: "Mattress 101 Quiz", type: "MCQ", module: "Mattress Fundamentals 101", questionsCount: 15, passPercent: 70, xpReward: 50, status: "Active", retryPolicy: "Max 3", retryCooldownHours: 24, timerMinutes: 15, shuffleQuestions: true, shuffleOptions: true, showAnswersAfter: "After attempt", xpTrigger: "On pass only", certificate: false, availabilityWindow: "Always", scheduledStart: "", scheduledEnd: "" },
+  { id: 2, title: "Ortho Pro Assessment", type: "Quiz", module: "Orthopedic Mattress Deep Dive", questionsCount: 20, passPercent: 75, xpReward: 100, status: "Active", retryPolicy: "Max 3", retryCooldownHours: 48, timerMinutes: 25, shuffleQuestions: true, shuffleOptions: true, showAnswersAfter: "After pass", xpTrigger: "On pass only", certificate: true, availabilityWindow: "Always", scheduledStart: "", scheduledEnd: "" },
+  { id: 3, title: "Sleep Science Flashcards", type: "Flashcard", module: "Sleep Science Basics", questionsCount: 30, passPercent: 60, xpReward: 75, status: "Active", retryPolicy: "Unlimited", retryCooldownHours: 0, timerMinutes: 0, shuffleQuestions: true, shuffleOptions: false, showAnswersAfter: "After attempt", xpTrigger: "On completion", certificate: false, availabilityWindow: "Always", scheduledStart: "", scheduledEnd: "" },
+  { id: 4, title: "Customer Scenario Test", type: "Scenario", module: "Customer Handling Masterclass", questionsCount: 10, passPercent: 80, xpReward: 80, status: "Active", retryPolicy: "Max 5", retryCooldownHours: 24, timerMinutes: 30, shuffleQuestions: false, shuffleOptions: false, showAnswersAfter: "After pass", xpTrigger: "On pass only", certificate: true, availabilityWindow: "Always", scheduledStart: "", scheduledEnd: "" },
+  { id: 5, title: "Sales Pitch Evaluation", type: "Quiz", module: "Sales Pitch Workshop", questionsCount: 12, passPercent: 70, xpReward: 120, status: "Draft", retryPolicy: "Max 3", retryCooldownHours: 48, timerMinutes: 20, shuffleQuestions: true, shuffleOptions: true, showAnswersAfter: "Never", xpTrigger: "Partial XP", certificate: false, availabilityWindow: "Scheduled", scheduledStart: "2026-06-15", scheduledEnd: "2026-06-30" },
+  { id: 6, title: "Product Knowledge Sprint", type: "MCQ", module: "Product Comparison Guide", questionsCount: 25, passPercent: 65, xpReward: 40, status: "Active", retryPolicy: "Unlimited", retryCooldownHours: 0, timerMinutes: 10, shuffleQuestions: true, shuffleOptions: true, showAnswersAfter: "After attempt", xpTrigger: "On completion", certificate: false, availabilityWindow: "Always", scheduledStart: "", scheduledEnd: "" },
+  { id: 7, title: "Warranty Process Quiz", type: "True/False", module: "Warranty & Returns Process", questionsCount: 10, passPercent: 80, xpReward: 30, status: "Active", retryPolicy: "Unlimited", retryCooldownHours: 0, timerMinutes: 8, shuffleQuestions: true, shuffleOptions: false, showAnswersAfter: "After pass", xpTrigger: "On pass only", certificate: false, availabilityWindow: "Always", scheduledStart: "", scheduledEnd: "" },
+  { id: 8, title: "Advanced Sales Scenario", type: "Scenario", module: "Advanced Selling Techniques", questionsCount: 8, passPercent: 85, xpReward: 150, status: "Draft", retryPolicy: "Max 3", retryCooldownHours: 72, timerMinutes: 40, shuffleQuestions: true, shuffleOptions: true, showAnswersAfter: "Never", xpTrigger: "On pass only", certificate: true, availabilityWindow: "Scheduled", scheduledStart: "2026-06-15", scheduledEnd: "2026-07-15" },
 ];
 
 export type XPRule = {
@@ -148,19 +243,41 @@ export type XPRule = {
   rewardPoints: number;
   frequency: string;
   active: boolean;
+  bonusMultiplier: number;
+  bonusStart: string;
+  bonusEnd: string;
 };
 
 export const xpRules: XPRule[] = [
-  { id: 1, action: "Complete a learning module", xpPoints: 50, rewardPoints: 5, frequency: "Per module", active: true },
-  { id: 2, action: "Pass an assessment", xpPoints: 30, rewardPoints: 3, frequency: "Per assessment", active: true },
-  { id: 3, action: "Submit a UGC reel", xpPoints: 100, rewardPoints: 10, frequency: "Per submission", active: true },
-  { id: 4, action: "Get UGC reel approved", xpPoints: 200, rewardPoints: 20, frequency: "Per approval", active: true },
-  { id: 5, action: "Share a reel on social media", xpPoints: 15, rewardPoints: 2, frequency: "Daily max 3x", active: true },
-  { id: 6, action: "Complete daily login streak (7 days)", xpPoints: 75, rewardPoints: 8, frequency: "Weekly", active: true },
-  { id: 7, action: "Refer a new champion", xpPoints: 150, rewardPoints: 15, frequency: "Per referral", active: true },
-  { id: 8, action: "Achieve top 10 leaderboard", xpPoints: 250, rewardPoints: 25, frequency: "Monthly", active: false },
-  { id: 9, action: "Complete product catalog review", xpPoints: 25, rewardPoints: 3, frequency: "Per product", active: true },
-  { id: 10, action: "Watch urgent video", xpPoints: 10, rewardPoints: 1, frequency: "Per video", active: true },
+  { id: 1, action: "Complete a learning module", xpPoints: 50, rewardPoints: 5, frequency: "Per module", active: true, bonusMultiplier: 2, bonusStart: "2026-06-14", bonusEnd: "2026-06-16" },
+  { id: 2, action: "Pass an assessment", xpPoints: 30, rewardPoints: 3, frequency: "Per assessment", active: true, bonusMultiplier: 1, bonusStart: "", bonusEnd: "" },
+  { id: 3, action: "Submit a UGC reel", xpPoints: 100, rewardPoints: 10, frequency: "Per submission", active: true, bonusMultiplier: 1, bonusStart: "", bonusEnd: "" },
+  { id: 4, action: "Get UGC reel approved", xpPoints: 200, rewardPoints: 20, frequency: "Per approval", active: true, bonusMultiplier: 1.5, bonusStart: "2026-06-01", bonusEnd: "2026-06-30" },
+  { id: 5, action: "Share a reel on social media", xpPoints: 15, rewardPoints: 2, frequency: "Daily max 3x", active: true, bonusMultiplier: 1, bonusStart: "", bonusEnd: "" },
+  { id: 6, action: "Complete daily login streak (7 days)", xpPoints: 75, rewardPoints: 8, frequency: "Weekly", active: true, bonusMultiplier: 1, bonusStart: "", bonusEnd: "" },
+  { id: 7, action: "Refer a new champion", xpPoints: 150, rewardPoints: 15, frequency: "Per referral", active: true, bonusMultiplier: 1, bonusStart: "", bonusEnd: "" },
+  { id: 8, action: "Achieve top 10 leaderboard", xpPoints: 250, rewardPoints: 25, frequency: "Monthly", active: false, bonusMultiplier: 1, bonusStart: "", bonusEnd: "" },
+  { id: 9, action: "Complete product catalog review", xpPoints: 25, rewardPoints: 3, frequency: "Per product", active: true, bonusMultiplier: 1, bonusStart: "", bonusEnd: "" },
+  { id: 10, action: "Watch urgent video", xpPoints: 10, rewardPoints: 1, frequency: "Per video", active: true, bonusMultiplier: 1, bonusStart: "", bonusEnd: "" },
+];
+
+export type RewardCatalogItem = {
+  id: number;
+  name: string;
+  description: string;
+  pointCost: number;
+  stockLimit: number;
+  stockRemaining: number;
+  category: string;
+  active: boolean;
+};
+
+export const rewardCatalog: RewardCatalogItem[] = [
+  { id: 1, name: "₹500 Voucher", description: "Sleepwell product voucher worth ₹500", pointCost: 500, stockLimit: 100, stockRemaining: 67, category: "Voucher", active: true },
+  { id: 2, name: "Branded T-Shirt", description: "Official Sleepwell branded t-shirt", pointCost: 300, stockLimit: 50, stockRemaining: 35, category: "Merchandise", active: true },
+  { id: 3, name: "₹1000 Voucher", description: "Sleepwell product voucher worth ₹1000", pointCost: 900, stockLimit: 50, stockRemaining: 28, category: "Voucher", active: true },
+  { id: 4, name: "Premium Pen Set", description: "Executive pen set with Sleepwell branding", pointCost: 200, stockLimit: 200, stockRemaining: 145, category: "Merchandise", active: true },
+  { id: 5, name: "Training Certificate", description: "Official training completion certificate", pointCost: 100, stockLimit: 0, stockRemaining: 0, category: "Digital", active: true },
 ];
 
 // ---------- Product Catalog ----------
@@ -189,7 +306,7 @@ export const products: Product[] = [
   { id: 6, name: "Sleepwell Dignity", category: "Foam", priceRange: "₹8,000 - ₹15,000", firmness: "Medium", tier: "Value", status: "Active", description: "Affordable quality mattress for everyday use.", sellingPitch: "Quality sleep doesn't have to cost a fortune.", features: ["PU foam core", "Quilted cover", "Lightweight design", "3-year warranty"], benefits: ["Affordable", "Easy to maintain", "Good for guest rooms"], tags: ["budget", "foam", "value"], images: ["/images/products/dignity.png"] },
   { id: 7, name: "Sleepwell Regal", category: "Pocket Spring", priceRange: "₹20,000 - ₹38,000", firmness: "Medium", tier: "Premium", status: "Draft", description: "Ultra-premium pocket spring with zoning technology.", sellingPitch: "Luxury redefined with intelligent zoning.", features: ["7-zone pocket springs", "Memory foam layer", "Cashmere blend cover", "10-year warranty"], benefits: ["Targeted support", "Zero motion transfer", "Hotel-quality comfort"], tags: ["luxury", "pocket-spring", "premium"], images: ["/images/products/regal.png"] },
   { id: 8, name: "Sleepwell Navbharat", category: "Coir", priceRange: "₹5,000 - ₹12,000", firmness: "Firm", tier: "Value", status: "Discontinued", description: "Traditional coir mattress for basic support.", sellingPitch: "Time-tested comfort at the best value.", features: ["Coir core", "Cotton felt layer", "Basic cover", "2-year warranty"], benefits: ["Very affordable", "Natural materials", "Firm support"], tags: ["coir", "budget", "traditional"], images: ["/images/products/navbharat.png"] },
-]
+];
 
 export const productCategories = [
   "All", "Orthopedic", "Memory Foam", "Latex", "Spring", "Pocket Spring", "Foam", "Coir"
@@ -203,22 +320,25 @@ export type Reel = {
   language: string;
   tags: string[];
   scheduledDate: string;
-  status: "Draft" | "Pending" | "Approved" | "Published" | "Archived";
+  expiresAt: string;
+  status: "Draft" | "Pending" | "Approved" | "Published" | "Scheduled" | "Archived";
   views: number;
   thumbnail: string;
+  targetSegment: TargetSegment;
+  videoId: number | null;
 };
 
 export const reels: Reel[] = [
-  { id: 1, title: "Ortho Pro Feature Walkthrough", category: "Product Demo", language: "Hindi", tags: ["ortho", "demo"], scheduledDate: "2026-06-01", status: "Published", views: 2450, thumbnail: "" },
-  { id: 2, title: "5 Reasons to Choose Latex", category: "Product Knowledge", language: "English", tags: ["latex", "tips"], scheduledDate: "2026-06-03", status: "Published", views: 1820, thumbnail: "" },
-  { id: 3, title: "Customer Success Story - Mumbai", category: "Testimonial", language: "Hindi", tags: ["testimonial", "mumbai"], scheduledDate: "2026-06-05", status: "Approved", views: 0, thumbnail: "" },
-  { id: 4, title: "Spring vs Foam Comparison", category: "Product Knowledge", language: "English", tags: ["comparison", "spring", "foam"], scheduledDate: "2026-06-08", status: "Pending", views: 0, thumbnail: "" },
-  { id: 5, title: "Summer Sale Highlights", category: "Promotion", language: "Hindi", tags: ["sale", "summer"], scheduledDate: "2026-06-10", status: "Draft", views: 0, thumbnail: "" },
-  { id: 6, title: "Mattress Care Tips", category: "Tips & Care", language: "English", tags: ["care", "maintenance"], scheduledDate: "2026-06-12", status: "Pending", views: 0, thumbnail: "" },
-  { id: 7, title: "DreamLite Unboxing Experience", category: "Product Demo", language: "Hindi", tags: ["unboxing", "dreamlite"], scheduledDate: "2026-05-28", status: "Published", views: 3100, thumbnail: "" },
-  { id: 8, title: "Sleep Science Explained", category: "Education", language: "English", tags: ["science", "sleep"], scheduledDate: "2026-05-20", status: "Archived", views: 890, thumbnail: "" },
-  { id: 9, title: "Regional Sale Pitch - South", category: "Sales Training", language: "Tamil", tags: ["sales", "south"], scheduledDate: "2026-06-15", status: "Draft", views: 0, thumbnail: "" },
-  { id: 10, title: "Spine Guard Quick Demo", category: "Product Demo", language: "Hindi", tags: ["demo", "spine"], scheduledDate: "2026-06-07", status: "Approved", views: 0, thumbnail: "" },
+  { id: 1, title: "Ortho Pro Feature Walkthrough", category: "Product Demo", language: "Hindi", tags: ["ortho", "demo"], scheduledDate: "2026-06-01", expiresAt: "", status: "Published", views: 2450, thumbnail: "", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: ["Hindi"], experienceLevel: [...experienceOptions] }, videoId: 2 },
+  { id: 2, title: "5 Reasons to Choose Latex", category: "Product Knowledge", language: "English", tags: ["latex", "tips"], scheduledDate: "2026-06-03", expiresAt: "", status: "Published", views: 1820, thumbnail: "", targetSegment: { regions: ["South", "West"], tiers: ["Gold", "Silver"], roles: roleOptions, languages: ["English"], experienceLevel: [...experienceOptions] }, videoId: 6 },
+  { id: 3, title: "Customer Success Story - Mumbai", category: "Testimonial", language: "Hindi", tags: ["testimonial", "mumbai"], scheduledDate: "2026-06-05", expiresAt: "2026-09-05", status: "Approved", views: 0, thumbnail: "", targetSegment: { regions: ["West"], tiers: ["All"], roles: roleOptions, languages: ["Hindi", "Marathi"], experienceLevel: [...experienceOptions] }, videoId: null },
+  { id: 4, title: "Spring vs Foam Comparison", category: "Product Knowledge", language: "English", tags: ["comparison", "spring", "foam"], scheduledDate: "2026-06-08", expiresAt: "", status: "Pending", views: 0, thumbnail: "", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: ["English"], experienceLevel: [...experienceOptions] }, videoId: null },
+  { id: 5, title: "Summer Sale Highlights", category: "Promotion", language: "Hindi", tags: ["sale", "summer"], scheduledDate: "2026-06-10", expiresAt: "2026-08-10", status: "Scheduled", views: 0, thumbnail: "", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: ["Hindi", "English"], experienceLevel: [...experienceOptions] }, videoId: 8 },
+  { id: 6, title: "Mattress Care Tips", category: "Tips & Care", language: "English", tags: ["care", "maintenance"], scheduledDate: "2026-06-12", expiresAt: "", status: "Pending", views: 0, thumbnail: "", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: ["English"], experienceLevel: [...experienceOptions] }, videoId: null },
+  { id: 7, title: "DreamLite Unboxing Experience", category: "Product Demo", language: "Hindi", tags: ["unboxing", "dreamlite"], scheduledDate: "2026-05-28", expiresAt: "", status: "Published", views: 3100, thumbnail: "", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: ["Hindi"], experienceLevel: [...experienceOptions] }, videoId: null },
+  { id: 8, title: "Sleep Science Explained", category: "Education", language: "English", tags: ["science", "sleep"], scheduledDate: "2026-05-20", expiresAt: "", status: "Archived", views: 890, thumbnail: "", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: ["English"], experienceLevel: [...experienceOptions] }, videoId: 3 },
+  { id: 9, title: "Regional Sale Pitch - South", category: "Sales Training", language: "Tamil", tags: ["sales", "south"], scheduledDate: "2026-06-15", expiresAt: "", status: "Draft", views: 0, thumbnail: "", targetSegment: { regions: ["South"], tiers: ["All"], roles: ["Sales Rep", "Dealer"], languages: ["Tamil", "Telugu"], experienceLevel: [...experienceOptions] }, videoId: null },
+  { id: 10, title: "Spine Guard Quick Demo", category: "Product Demo", language: "Hindi", tags: ["demo", "spine"], scheduledDate: "2026-06-07", expiresAt: "", status: "Approved", views: 0, thumbnail: "", targetSegment: { regions: ["North"], tiers: ["All"], roles: roleOptions, languages: ["Hindi"], experienceLevel: [...experienceOptions] }, videoId: null },
 ];
 
 export const reelCategories = ["All", "Product Demo", "Product Knowledge", "Testimonial", "Promotion", "Tips & Care", "Education", "Sales Training"];
@@ -227,6 +347,7 @@ export const reelCategories = ["All", "Product Demo", "Product Knowledge", "Test
 export type UGCSubmission = {
   id: number;
   championName: string;
+  championId: number;
   region: string;
   submissionDate: string;
   status: "Pending" | "Approved" | "Rejected" | "Under Review";
@@ -235,6 +356,8 @@ export type UGCSubmission = {
   language: string;
   tags: string[];
   videoUrl: string;
+  pinned: boolean;
+  reviewDeadline: string;
   reviewParams?: {
     brandCompliance: number;
     productAccuracy: number;
@@ -244,6 +367,8 @@ export type UGCSubmission = {
     legalCompliance: number;
   };
   rejectReason?: string;
+  featured: boolean;
+  autoPublishToReels: boolean;
 };
 
 export const ugcLanguages = [
@@ -257,14 +382,137 @@ export const ugcTagOptions = [
 ];
 
 export const ugcSubmissions: UGCSubmission[] = [
-  { id: 1, championName: "Priya Sharma", region: "North", submissionDate: "2026-06-02", status: "Pending", videoTitle: "My Sleepwell Experience", avatar: "PS", language: "Hindi", tags: ["testimonial", "ortho"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4" },
-  { id: 2, championName: "Rahul Verma", region: "West", submissionDate: "2026-06-02", status: "Pending", videoTitle: "Ortho Pro Customer Review", avatar: "RV", language: "English", tags: ["customer-review", "ortho"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4" },
-  { id: 3, championName: "Sneha Reddy", region: "South", submissionDate: "2026-06-01", status: "Under Review", videoTitle: "Latex Plus Feature Showcase", avatar: "SR", language: "Telugu", tags: ["feature-showcase", "latex"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4" },
-  { id: 4, championName: "Vikram Singh", region: "North", submissionDate: "2026-06-01", status: "Pending", videoTitle: "Mattress Buying Guide", avatar: "VS", language: "Hindi", tags: ["tutorial", "tips"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4" },
-  { id: 5, championName: "Anita Desai", region: "West", submissionDate: "2026-05-31", status: "Pending", videoTitle: "DreamLite Sleep Test", avatar: "AD", language: "Marathi", tags: ["product-demo", "memory-foam"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4" },
-  { id: 6, championName: "Arjun Kumar", region: "East", submissionDate: "2026-05-30", status: "Approved", videoTitle: "Spring Comfort Review", avatar: "AK", language: "Bengali", tags: ["customer-review", "spring"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4", reviewParams: { brandCompliance: 9, productAccuracy: 8, videoQuality: 7, languageAppropriateness: 9, competitiveClaims: 10, legalCompliance: 9 } },
-  { id: 7, championName: "Meera Patel", region: "West", submissionDate: "2026-05-29", status: "Rejected", videoTitle: "Why I Switched Brands", avatar: "MP", language: "Gujarati", tags: ["comparison", "premium"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4", reviewParams: { brandCompliance: 3, productAccuracy: 5, videoQuality: 6, languageAppropriateness: 8, competitiveClaims: 2, legalCompliance: 4 }, rejectReason: "Contains competitive claims and brand comparison that violates policy." },
-  { id: 8, championName: "Deepak Joshi", region: "North", submissionDate: "2026-05-28", status: "Approved", videoTitle: "Spine Guard Demo", avatar: "DJ", language: "Hindi", tags: ["product-demo", "ortho"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4", reviewParams: { brandCompliance: 10, productAccuracy: 9, videoQuality: 8, languageAppropriateness: 9, competitiveClaims: 10, legalCompliance: 10 } },
+  { id: 1, championName: "Priya Sharma", championId: 101, region: "North", submissionDate: "2026-06-02", status: "Pending", videoTitle: "My Sleepwell Experience", avatar: "PS", language: "Hindi", tags: ["testimonial", "ortho"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4", pinned: true, reviewDeadline: "2026-06-05", featured: false, autoPublishToReels: false },
+  { id: 2, championName: "Rahul Verma", championId: 102, region: "West", submissionDate: "2026-06-02", status: "Pending", videoTitle: "Ortho Pro Customer Review", avatar: "RV", language: "English", tags: ["customer-review", "ortho"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4", pinned: false, reviewDeadline: "2026-06-06", featured: false, autoPublishToReels: false },
+  { id: 3, championName: "Sneha Reddy", championId: 103, region: "South", submissionDate: "2026-06-01", status: "Under Review", videoTitle: "Latex Plus Feature Showcase", avatar: "SR", language: "Telugu", tags: ["feature-showcase", "latex"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4", pinned: false, reviewDeadline: "2026-06-04", featured: false, autoPublishToReels: true },
+  { id: 4, championName: "Vikram Singh", championId: 104, region: "North", submissionDate: "2026-06-01", status: "Pending", videoTitle: "Mattress Buying Guide", avatar: "VS", language: "Hindi", tags: ["tutorial", "tips"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4", pinned: false, reviewDeadline: "2026-06-08", featured: false, autoPublishToReels: false },
+  { id: 5, championName: "Anita Desai", championId: 105, region: "West", submissionDate: "2026-05-31", status: "Pending", videoTitle: "DreamLite Sleep Test", avatar: "AD", language: "Marathi", tags: ["product-demo", "memory-foam"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4", pinned: false, reviewDeadline: "2026-06-07", featured: false, autoPublishToReels: false },
+  { id: 6, championName: "Arjun Kumar", championId: 106, region: "East", submissionDate: "2026-05-30", status: "Approved", videoTitle: "Spring Comfort Review", avatar: "AK", language: "Bengali", tags: ["customer-review", "spring"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4", reviewParams: { brandCompliance: 9, productAccuracy: 8, videoQuality: 7, languageAppropriateness: 9, competitiveClaims: 10, legalCompliance: 9 }, pinned: false, reviewDeadline: "", featured: true, autoPublishToReels: true },
+  { id: 7, championName: "Meera Patel", championId: 107, region: "West", submissionDate: "2026-05-29", status: "Rejected", videoTitle: "Why I Switched Brands", avatar: "MP", language: "Gujarati", tags: ["comparison", "premium"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4", reviewParams: { brandCompliance: 3, productAccuracy: 5, videoQuality: 6, languageAppropriateness: 8, competitiveClaims: 2, legalCompliance: 4 }, rejectReason: "Contains competitive claims and brand comparison that violates policy.", pinned: false, reviewDeadline: "", featured: false, autoPublishToReels: false },
+  { id: 8, championName: "Deepak Joshi", championId: 108, region: "North", submissionDate: "2026-05-28", status: "Approved", videoTitle: "Spine Guard Demo", avatar: "DJ", language: "Hindi", tags: ["product-demo", "ortho"], videoUrl: "https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4", reviewParams: { brandCompliance: 10, productAccuracy: 9, videoQuality: 8, languageAppropriateness: 9, competitiveClaims: 10, legalCompliance: 10 }, pinned: false, reviewDeadline: "", featured: false, autoPublishToReels: true },
+];
+
+// ---------- Champions (Per-Champion Activity Analytics) ----------
+export type Champion = {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  region: string;
+  role: string;
+  dealerTier: "Gold" | "Silver" | "Bronze";
+  language: string;
+  xp: number;
+  level: "Bronze" | "Silver" | "Gold" | "Platinum";
+  joinDate: string;
+  lastActive: string;
+  avatar: string;
+  modulesCompleted: number;
+  modulesInProgress: number;
+  assessmentsPassed: number;
+  ugcSubmitted: number;
+  ugcApproved: number;
+  reelsShared: number;
+  loginStreak: number;
+  totalXPThisMonth: number;
+  badges: number;
+  rewardPoints: number;
+  status: "Active" | "Inactive" | "Suspended";
+  riskFlag: boolean;
+};
+
+export const champions: Champion[] = [
+  { id: 101, name: "Priya Sharma", email: "priya@example.com", phone: "+91-98765-43210", region: "North", role: "Sales Rep", dealerTier: "Gold", language: "Hindi", xp: 4850, level: "Platinum", joinDate: "2025-08-15", lastActive: "2026-06-03", avatar: "PS", modulesCompleted: 38, modulesInProgress: 2, assessmentsPassed: 12, ugcSubmitted: 8, ugcApproved: 6, reelsShared: 15, loginStreak: 21, totalXPThisMonth: 620, badges: 12, rewardPoints: 485, status: "Active", riskFlag: false },
+  { id: 102, name: "Rahul Verma", email: "rahul@example.com", phone: "+91-87654-32109", region: "West", role: "Dealer", dealerTier: "Gold", language: "English", xp: 4150, level: "Gold", joinDate: "2025-09-01", lastActive: "2026-06-02", avatar: "RV", modulesCompleted: 32, modulesInProgress: 3, assessmentsPassed: 10, ugcSubmitted: 5, ugcApproved: 4, reelsShared: 10, loginStreak: 14, totalXPThisMonth: 480, badges: 9, rewardPoints: 415, status: "Active", riskFlag: false },
+  { id: 103, name: "Sneha Reddy", email: "sneha@example.com", phone: "+91-76543-21098", region: "South", role: "Sales Rep", dealerTier: "Silver", language: "Telugu", xp: 4280, level: "Gold", joinDate: "2025-09-15", lastActive: "2026-06-03", avatar: "SR", modulesCompleted: 30, modulesInProgress: 4, assessmentsPassed: 9, ugcSubmitted: 6, ugcApproved: 3, reelsShared: 12, loginStreak: 7, totalXPThisMonth: 510, badges: 9, rewardPoints: 428, status: "Active", riskFlag: false },
+  { id: 104, name: "Vikram Singh", email: "vikram@example.com", phone: "+91-65432-10987", region: "North", role: "Field Manager", dealerTier: "Gold", language: "Hindi", xp: 4620, level: "Platinum", joinDate: "2025-08-20", lastActive: "2026-06-03", avatar: "VS", modulesCompleted: 35, modulesInProgress: 1, assessmentsPassed: 11, ugcSubmitted: 4, ugcApproved: 3, reelsShared: 8, loginStreak: 28, totalXPThisMonth: 550, badges: 11, rewardPoints: 462, status: "Active", riskFlag: false },
+  { id: 105, name: "Anita Desai", email: "anita@example.com", phone: "+91-54321-09876", region: "West", role: "Dealer", dealerTier: "Silver", language: "Marathi", xp: 4410, level: "Gold", joinDate: "2025-10-01", lastActive: "2026-06-01", avatar: "AD", modulesCompleted: 28, modulesInProgress: 2, assessmentsPassed: 8, ugcSubmitted: 7, ugcApproved: 5, reelsShared: 9, loginStreak: 5, totalXPThisMonth: 390, badges: 10, rewardPoints: 441, status: "Active", riskFlag: false },
+  { id: 106, name: "Arjun Kumar", email: "arjun@example.com", phone: "+91-43210-98765", region: "East", role: "Sales Rep", dealerTier: "Bronze", language: "Bengali", xp: 2100, level: "Silver", joinDate: "2025-11-15", lastActive: "2026-05-20", avatar: "AK", modulesCompleted: 15, modulesInProgress: 1, assessmentsPassed: 5, ugcSubmitted: 3, ugcApproved: 2, reelsShared: 4, loginStreak: 0, totalXPThisMonth: 50, badges: 5, rewardPoints: 210, status: "Inactive", riskFlag: true },
+  { id: 107, name: "Meera Patel", email: "meera@example.com", phone: "+91-32109-87654", region: "West", role: "Distributor", dealerTier: "Gold", language: "Gujarati", xp: 3800, level: "Gold", joinDate: "2025-09-10", lastActive: "2026-06-02", avatar: "MP", modulesCompleted: 25, modulesInProgress: 3, assessmentsPassed: 7, ugcSubmitted: 10, ugcApproved: 4, reelsShared: 8, loginStreak: 12, totalXPThisMonth: 420, badges: 8, rewardPoints: 380, status: "Active", riskFlag: false },
+  { id: 108, name: "Deepak Joshi", email: "deepak@example.com", phone: "+91-21098-76543", region: "North", role: "Sales Rep", dealerTier: "Silver", language: "Hindi", xp: 1900, level: "Silver", joinDate: "2025-12-01", lastActive: "2026-05-18", avatar: "DJ", modulesCompleted: 12, modulesInProgress: 2, assessmentsPassed: 4, ugcSubmitted: 2, ugcApproved: 1, reelsShared: 2, loginStreak: 0, totalXPThisMonth: 30, badges: 3, rewardPoints: 190, status: "Inactive", riskFlag: true },
+  { id: 109, name: "Kavita Nair", email: "kavita@example.com", phone: "+91-10987-65432", region: "South", role: "Sales Rep", dealerTier: "Bronze", language: "Malayalam", xp: 950, level: "Bronze", joinDate: "2026-02-01", lastActive: "2026-05-25", avatar: "KN", modulesCompleted: 8, modulesInProgress: 1, assessmentsPassed: 2, ugcSubmitted: 1, ugcApproved: 0, reelsShared: 1, loginStreak: 0, totalXPThisMonth: 20, badges: 2, rewardPoints: 95, status: "Inactive", riskFlag: true },
+  { id: 110, name: "Suresh Menon", email: "suresh@example.com", phone: "+91-09876-54321", region: "South", role: "Dealer", dealerTier: "Silver", language: "Tamil", xp: 3200, level: "Gold", joinDate: "2025-10-15", lastActive: "2026-06-03", avatar: "SM", modulesCompleted: 22, modulesInProgress: 2, assessmentsPassed: 6, ugcSubmitted: 4, ugcApproved: 3, reelsShared: 7, loginStreak: 10, totalXPThisMonth: 350, badges: 7, rewardPoints: 320, status: "Active", riskFlag: false },
+];
+
+export const championActivityTimeline = [
+  { date: "2026-06-03", activities: [
+    { time: "10:32 AM", action: "Completed module", target: "Customer Handling Masterclass", xp: 50 },
+    { time: "09:15 AM", action: "Passed assessment", target: "Customer Scenario Test", xp: 80 },
+    { time: "08:00 AM", action: "Daily login", target: "Login streak day 21", xp: 10 },
+  ]},
+  { date: "2026-06-02", activities: [
+    { time: "4:45 PM", action: "Submitted UGC reel", target: "Ortho Pro Demo", xp: 100 },
+    { time: "2:30 PM", action: "Watched video", target: "Latex Technology Overview", xp: 0 },
+    { time: "11:00 AM", action: "Shared reel", target: "5 Reasons to Choose Latex", xp: 15 },
+    { time: "08:05 AM", action: "Daily login", target: "Login streak day 20", xp: 10 },
+  ]},
+  { date: "2026-06-01", activities: [
+    { time: "3:20 PM", action: "Completed module", target: "Sleep Science Basics", xp: 75 },
+    { time: "1:00 PM", action: "Viewed product", target: "Ortho Pro", xp: 0 },
+    { time: "08:10 AM", action: "Daily login", target: "Login streak day 19", xp: 10 },
+  ]},
+];
+
+export const championXPWeekly = [
+  { week: "W1", xp: 120 },
+  { week: "W2", xp: 95 },
+  { week: "W3", xp: 145 },
+  { week: "W4", xp: 130 },
+  { week: "W5", xp: 180 },
+  { week: "W6", xp: 155 },
+  { week: "W7", xp: 200 },
+  { week: "W8", xp: 165 },
+];
+
+export const championModuleProgress = [
+  { module: "Mattress 101", progress: 100, status: "Completed" },
+  { module: "Ortho Deep Dive", progress: 100, status: "Completed" },
+  { module: "Sleep Science", progress: 100, status: "Completed" },
+  { module: "Customer Handling", progress: 75, status: "In Progress" },
+  { module: "Latex Technology", progress: 30, status: "In Progress" },
+  { module: "Advanced Selling", progress: 0, status: "Not Started" },
+];
+
+// ---------- Notifications ----------
+export type NotificationTemplate = {
+  id: number;
+  name: string;
+  triggerEvent: string;
+  channel: "Push" | "In-app" | "Both";
+  messageTemplate: string;
+  active: boolean;
+  advanceNoticeDays: number;
+  frequencyCap: string;
+};
+
+export const notificationTemplates: NotificationTemplate[] = [
+  { id: 1, name: "New Module Published", triggerEvent: "Module published", channel: "Both", messageTemplate: "New learning module: {{module_title}} is now available! Earn {{xp_earned}} XP.", active: true, advanceNoticeDays: 0, frequencyCap: "Per module" },
+  { id: 2, name: "UGC Approved", triggerEvent: "UGC approved", channel: "Both", messageTemplate: "Your reel was approved! +{{xp_earned}} XP earned. Keep creating!", active: true, advanceNoticeDays: 0, frequencyCap: "Per approval" },
+  { id: 3, name: "UGC Rejected", triggerEvent: "UGC rejected", channel: "Both", messageTemplate: "Your reel needs revision. Reason: {{rejection_reason}}. Try again!", active: true, advanceNoticeDays: 0, frequencyCap: "Per rejection" },
+  { id: 4, name: "XP Milestone", triggerEvent: "XP threshold reached", channel: "Push", messageTemplate: "Congratulations {{champion_name}}! You've reached {{xp_earned}} XP!", active: true, advanceNoticeDays: 0, frequencyCap: "Per milestone" },
+  { id: 5, name: "Level Up", triggerEvent: "Level achieved", channel: "Both", messageTemplate: "You've leveled up to {{badge_name}}! Amazing work, {{champion_name}}!", active: true, advanceNoticeDays: 0, frequencyCap: "Per level-up" },
+  { id: 6, name: "Urgent Video", triggerEvent: "Urgent video pinned", channel: "Push", messageTemplate: "Important: {{module_title}}. Please watch immediately.", active: true, advanceNoticeDays: 0, frequencyCap: "Per video" },
+  { id: 7, name: "Assessment Deadline", triggerEvent: "Quiz deadline approaching", channel: "Push", messageTemplate: "Reminder: {{module_title}} quiz closes in {{days_remaining}} days.", active: true, advanceNoticeDays: 3, frequencyCap: "Max 2 per quiz" },
+  { id: 8, name: "Scheduled Module Notice", triggerEvent: "Module scheduled to publish", channel: "Push", messageTemplate: "Coming soon: {{module_title}} goes live on {{scheduled_date}}.", active: false, advanceNoticeDays: 2, frequencyCap: "Per module" },
+];
+
+export type BroadcastNotification = {
+  id: number;
+  title: string;
+  message: string;
+  targetSegment: TargetSegment;
+  scheduledAt: string;
+  status: "Draft" | "Scheduled" | "Sent";
+  sentAt: string;
+  recipientCount: number;
+  deliveryRate: number;
+};
+
+export const broadcastNotifications: BroadcastNotification[] = [
+  { id: 1, title: "Weekend XP Bonus!", message: "Double XP on all modules this weekend! Don't miss out.", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: languageOptions, experienceLevel: [...experienceOptions] }, scheduledAt: "2026-06-06 09:00", status: "Scheduled", sentAt: "", recipientCount: 0, deliveryRate: 0 },
+  { id: 2, title: "New Product Launch", message: "Sleepwell Regal is here! Learn about it in the new module.", targetSegment: { regions: ["North", "West"], tiers: ["Gold", "Silver"], roles: ["Sales Rep", "Dealer"], languages: ["Hindi", "English"], experienceLevel: [...experienceOptions] }, scheduledAt: "2026-06-10 10:00", status: "Scheduled", sentAt: "", recipientCount: 0, deliveryRate: 0 },
+  { id: 3, title: "Monthly Leaderboard Update", message: "May leaderboard is finalized! Check your ranking now.", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: languageOptions, experienceLevel: [...experienceOptions] }, scheduledAt: "", status: "Sent", sentAt: "2026-06-01 08:00", recipientCount: 2847, deliveryRate: 94.2 },
+  { id: 4, title: "Maintenance Notice", message: "App maintenance scheduled for June 8, 2-4 AM IST.", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: languageOptions, experienceLevel: [...experienceOptions] }, scheduledAt: "", status: "Sent", sentAt: "2026-05-30 18:00", recipientCount: 2847, deliveryRate: 96.1 },
 ];
 
 // ---------- Analytics ----------
@@ -344,31 +592,26 @@ export const leaderboardSnapshot = [
 ];
 
 // ---------- Settings ----------
-export type Role = {
-  id: number;
-  name: string;
-  description: string;
-  permissions: string[];
-  userCount: number;
-};
-
-export const roles: Role[] = [
-  { id: 1, name: "Super Admin", description: "Full access to all modules and settings", permissions: ["Dashboard", "Home Management", "Learning", "Assessments", "Products", "Reels", "UGC", "Analytics", "Settings"], userCount: 2 },
-  { id: 2, name: "Content Admin", description: "Manage learning content and reels", permissions: ["Dashboard", "Learning", "Assessments", "Reels", "UGC"], userCount: 5 },
-  { id: 3, name: "Product Admin", description: "Manage product catalog and related content", permissions: ["Dashboard", "Products", "Reels"], userCount: 4 },
-  { id: 4, name: "Review Admin", description: "Review and moderate UGC content", permissions: ["Dashboard", "UGC", "Reels"], userCount: 8 },
-  { id: 5, name: "Analytics Admin", description: "View analytics and generate reports", permissions: ["Dashboard", "Analytics"], userCount: 6 },
+export const roles = [
+  { id: 1, name: "Super Admin", description: "Full system access with all permissions", userCount: 3, permissions: ["Manage Users", "Manage Content", "View Analytics", "Adjust XP", "Manage Rewards", "System Config"] },
+  { id: 2, name: "Content Manager", description: "Manage learning modules, reels, and UGC", userCount: 5, permissions: ["Manage Content", "Review UGC", "Publish Modules", "Manage Reels"] },
+  { id: 3, name: "Analytics Viewer", description: "Read-only access to analytics and reports", userCount: 8, permissions: ["View Analytics", "Export Reports"] },
+  { id: 4, name: "Support Agent", description: "Handle champion queries and basic adjustments", userCount: 12, permissions: ["View Champions", "Adjust XP", "Reset Password"] },
 ];
 
 export const governanceRules = [
   { id: 1, rule: "All UGC content must be reviewed before publishing", category: "Content", active: true },
-  { id: 2, rule: "Product claims must be verified by Product Admin", category: "Compliance", active: true },
-  { id: 3, rule: "Learning modules require Content Admin approval for publish", category: "Content", active: true },
+  { id: 2, rule: "Product claims must be verified by Super Admin", category: "Compliance", active: true },
+  { id: 3, rule: "Learning modules require approval for publish", category: "Content", active: true },
   { id: 4, rule: "Champion data retention: 2 years after deactivation", category: "Data Privacy", active: true },
   { id: 5, rule: "Reels with competitor mentions must be flagged", category: "Compliance", active: true },
-  { id: 6, rule: "XP adjustments require Super Admin approval", category: "Rewards", active: true },
+  { id: 6, rule: "XP adjustments require mandatory reason note", category: "Rewards", active: true },
   { id: 7, rule: "Price-sensitive content needs quarterly review", category: "Compliance", active: true },
   { id: 8, rule: "Regional content must match language guidelines", category: "Content", active: true },
+  { id: 9, rule: "Max 5 push notifications per champion per day", category: "Notification", active: true },
+  { id: 10, rule: "Rejected UGC deleted after 90 days", category: "Data Privacy", active: true },
+  { id: 11, rule: "Session timeout after 30 mins inactivity", category: "Security", active: true },
+  { id: 12, rule: "Flag champion if XP earned > 500 in one day", category: "XP Integrity", active: true },
 ];
 
 export type AuditLogEntry = {
@@ -378,17 +621,56 @@ export type AuditLogEntry = {
   action: string;
   target: string;
   details: string;
+  ipAddress: string;
 };
 
 export const auditLog: AuditLogEntry[] = [
-  { id: 1, timestamp: "2026-06-02 14:32:10", user: "Admin Ravi", action: "Published", target: "Module: Mattress 101", details: "Status changed from Review to Published" },
-  { id: 2, timestamp: "2026-06-02 13:45:22", user: "Admin Priya", action: "Approved", target: "UGC: Ortho Pro Review", details: "All review parameters passed" },
-  { id: 3, timestamp: "2026-06-02 12:15:08", user: "Admin Amit", action: "Created", target: "Reel: Summer Sale Highlights", details: "New reel added as Draft" },
-  { id: 4, timestamp: "2026-06-02 11:30:45", user: "Admin Ravi", action: "Rejected", target: "UGC: Why I Switched", details: "Competitive claims violation" },
-  { id: 5, timestamp: "2026-06-01 17:22:33", user: "Admin Neha", action: "Updated", target: "XP Rule: UGC Approval", details: "XP changed from 150 to 200" },
-  { id: 6, timestamp: "2026-06-01 16:10:19", user: "Admin Priya", action: "Archived", target: "Module: Seasonal Campaign", details: "End of season - moved to archive" },
-  { id: 7, timestamp: "2026-06-01 14:55:42", user: "Admin Amit", action: "Added", target: "Product: Sleepwell Regal", details: "New product added as Draft" },
-  { id: 8, timestamp: "2026-06-01 13:20:11", user: "Admin Neha", action: "Updated", target: "Assessment: Sales Pitch Eval", details: "Added 2 new questions" },
-  { id: 9, timestamp: "2026-05-31 18:45:00", user: "Admin Ravi", action: "Published", target: "Urgent Video: Recall Notice", details: "Set as Critical priority, pinned" },
-  { id: 10, timestamp: "2026-05-31 15:30:28", user: "Admin Priya", action: "Role Change", target: "User: Amit K → Content Admin", details: "Role upgraded from Analytics Admin" },
+  { id: 1, timestamp: "2026-06-02 14:32:10", user: "Admin Ravi", action: "Published", target: "Module: Mattress 101", details: "Status changed from Review to Published", ipAddress: "192.168.1.45" },
+  { id: 2, timestamp: "2026-06-02 13:45:22", user: "Admin Priya", action: "Approved", target: "UGC: Ortho Pro Review", details: "All review parameters passed", ipAddress: "192.168.1.32" },
+  { id: 3, timestamp: "2026-06-02 12:15:08", user: "Admin Ravi", action: "Created", target: "Reel: Summer Sale Highlights", details: "New reel added as Draft", ipAddress: "192.168.1.45" },
+  { id: 4, timestamp: "2026-06-02 11:30:45", user: "Admin Ravi", action: "Rejected", target: "UGC: Why I Switched", details: "Competitive claims violation", ipAddress: "192.168.1.45" },
+  { id: 5, timestamp: "2026-06-01 17:22:33", user: "Admin Neha", action: "Updated", target: "XP Rule: UGC Approval", details: "XP changed from 150 to 200", ipAddress: "192.168.1.78" },
+  { id: 6, timestamp: "2026-06-01 16:10:19", user: "Admin Priya", action: "Archived", target: "Module: Seasonal Campaign", details: "End of season - moved to archive", ipAddress: "192.168.1.32" },
+  { id: 7, timestamp: "2026-06-01 14:55:42", user: "Admin Ravi", action: "Added", target: "Product: Sleepwell Regal", details: "New product added as Draft", ipAddress: "192.168.1.45" },
+  { id: 8, timestamp: "2026-06-01 13:20:11", user: "Admin Neha", action: "Updated", target: "Assessment: Sales Pitch Eval", details: "Added 2 new questions", ipAddress: "192.168.1.78" },
+  { id: 9, timestamp: "2026-05-31 18:45:00", user: "Admin Ravi", action: "Published", target: "Urgent Video: Recall Notice", details: "Set as Critical priority, pinned", ipAddress: "192.168.1.45" },
+  { id: 10, timestamp: "2026-05-31 15:30:28", user: "Admin Priya", action: "XP Adjust", target: "Champion: Priya Sharma", details: "Added +50 XP (reason: manual correction)", ipAddress: "192.168.1.32" },
+  { id: 11, timestamp: "2026-05-31 12:00:00", user: "System", action: "Auto-Publish", target: "Module: Ortho Deep Dive", details: "Scheduled publish executed at 12:00 PM", ipAddress: "system" },
+  { id: 12, timestamp: "2026-05-30 23:59:00", user: "System", action: "Auto-Expire", target: "Reel: Old Campaign Reel", details: "Expired per scheduledAt field", ipAddress: "system" },
 ];
+
+export type GlobalConfig = {
+  maintenanceMode: boolean;
+  maintenanceMessage: string;
+  xpFreezeMode: boolean;
+  xpFreezeReason: string;
+  ugcSubmissionPause: boolean;
+  ugcPauseMessage: string;
+  defaultLanguage: string;
+  contentWatermark: boolean;
+  maxVideoDuration: number;
+  minVideoResolution: string;
+  xpDecayRule: boolean;
+  xpDecayPercent: number;
+  leaderboardResetCycle: string;
+  maxNotificationsPerDay: number;
+  sessionTimeoutMinutes: number;
+};
+
+export const globalConfig: GlobalConfig = {
+  maintenanceMode: false,
+  maintenanceMessage: "We are currently performing maintenance. Please check back later.",
+  xpFreezeMode: false,
+  xpFreezeReason: "",
+  ugcSubmissionPause: false,
+  ugcPauseMessage: "UGC submissions are temporarily paused.",
+  defaultLanguage: "English",
+  contentWatermark: true,
+  maxVideoDuration: 10,
+  minVideoResolution: "720p",
+  xpDecayRule: false,
+  xpDecayPercent: 5,
+  leaderboardResetCycle: "Monthly",
+  maxNotificationsPerDay: 5,
+  sessionTimeoutMinutes: 30,
+};
