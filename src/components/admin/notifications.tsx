@@ -48,6 +48,7 @@ import {
   TrendingUp,
   Link2,
   Layers,
+  Copy,
 } from 'lucide-react';
 import {
   notificationTemplates,
@@ -300,6 +301,25 @@ export default function Notifications() {
     const b = broadcasts.find(b => b.id === id);
     setBroadcasts(broadcasts.filter(b => b.id !== id));
     toast({ title: 'Broadcast Deleted', description: `"${b?.title}" has been removed.` });
+  };
+
+  const duplicateBroadcast = (b: BroadcastNotification) => {
+    const isCustomDest = b.destination && !notificationDestinationOptions.filter(d => d !== 'Custom').includes(b.destination);
+    setEditingBroadcast(null);
+    setBroadcastForm({
+      title: `${b.title} (Copy)`,
+      message: b.message,
+      targetRegions: [...b.targetSegment.regions],
+      targetTiers: [...b.targetSegment.tiers],
+      targetRoles: [...b.targetSegment.roles],
+      scheduledAt: '',
+      sendNow: false,
+      status: 'Draft',
+      deliveryType: [...b.deliveryType],
+      destination: isCustomDest ? 'Custom' : b.destination,
+      customDestination: isCustomDest ? b.destination : '',
+    });
+    setBroadcastDialogOpen(true);
   };
 
   const getSegmentSummary = (segment: BroadcastNotification['targetSegment']) => {
@@ -567,6 +587,9 @@ export default function Notifications() {
                         </td>
                         <td className="py-3 px-3">
                           <div className="flex items-center gap-1">
+                            <Button variant="ghost" size="sm" onClick={() => duplicateBroadcast(b)} className="h-7 w-7 p-0 hover:bg-[#E1EFF6]" title="Duplicate & edit before sending">
+                              <Copy className="w-3.5 h-3.5 text-[#6BA5C4]" />
+                            </Button>
                             <Button variant="ghost" size="sm" onClick={() => openEditBroadcast(b)} className="h-7 w-7 p-0 hover:bg-[#F5EFE3]" disabled={b.status === 'Sent'}>
                               <Pencil className="w-3.5 h-3.5 text-[#7A8599]" />
                             </Button>
