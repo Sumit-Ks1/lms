@@ -185,6 +185,7 @@ export default function Notifications() {
   // Broadcast handlers
   const openNewBroadcast = () => {
     setEditingBroadcast(null);
+    setIsDuplicate(false);
     setBroadcastForm({
       title: '',
       message: '',
@@ -203,6 +204,7 @@ export default function Notifications() {
 
   const openEditBroadcast = (b: BroadcastNotification) => {
     setEditingBroadcast(b);
+    setIsDuplicate(false);
     const isCustomDest = b.destination && !notificationDestinationOptions.filter(d => d !== 'Custom').includes(b.destination);
     setBroadcastForm({
       title: b.title,
@@ -303,9 +305,12 @@ export default function Notifications() {
     toast({ title: 'Broadcast Deleted', description: `"${b?.title}" has been removed.` });
   };
 
+  const [isDuplicate, setIsDuplicate] = useState(false);
+
   const duplicateBroadcast = (b: BroadcastNotification) => {
     const isCustomDest = b.destination && !notificationDestinationOptions.filter(d => d !== 'Custom').includes(b.destination);
     setEditingBroadcast(null);
+    setIsDuplicate(true);
     setBroadcastForm({
       title: `${b.title} (Copy)`,
       message: b.message,
@@ -319,6 +324,34 @@ export default function Notifications() {
       destination: isCustomDest ? 'Custom' : b.destination,
       customDestination: isCustomDest ? b.destination : '',
     });
+    setActiveTab('broadcast');
+    setBroadcastDialogOpen(true);
+  };
+
+  const duplicateHistory = (h: NotificationHistoryItem) => {
+    const isCustomDest = h.destination && !notificationDestinationOptions.filter(d => d !== 'Custom').includes(h.destination);
+    const channelToDeliveryType = (channel: string): ('In-App' | 'Push')[] => {
+      if (channel === 'Both') return ['In-App', 'Push'];
+      if (channel === 'In-App') return ['In-App'];
+      if (channel === 'Push') return ['Push'];
+      return ['In-App', 'Push'];
+    };
+    setEditingBroadcast(null);
+    setIsDuplicate(true);
+    setBroadcastForm({
+      title: `${h.title} (Copy)`,
+      message: h.message,
+      targetRegions: [...h.targetSegment.regions],
+      targetTiers: [...h.targetSegment.tiers],
+      targetRoles: [...h.targetSegment.roles],
+      scheduledAt: '',
+      sendNow: false,
+      status: 'Draft',
+      deliveryType: channelToDeliveryType(h.channel),
+      destination: isCustomDest ? 'Custom' : h.destination,
+      customDestination: isCustomDest ? h.destination : '',
+    });
+    setActiveTab('broadcast');
     setBroadcastDialogOpen(true);
   };
 
@@ -755,6 +788,7 @@ export default function Notifications() {
                       <th className="text-left py-3 px-4 text-[#7A8599] font-medium text-xs">Delivery Rate</th>
                       <th className="text-left py-3 px-4 text-[#7A8599] font-medium text-xs">Open Rate</th>
                       <th className="text-left py-3 px-4 text-[#7A8599] font-medium text-xs">Status</th>
+                      <th className="text-left py-3 px-4 text-[#7A8599] font-medium text-xs">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -804,10 +838,16 @@ export default function Notifications() {
                           </div>
                         </td>
                         <td className="py-3 px-4">{getHistoryStatusBadge(h.status)}</td>
+                        <td className="py-3 px-4">
+                          <Button variant="ghost" size="sm" onClick={() => duplicateHistory(h)} className="h-7 px-2 hover:bg-[#E1EFF6] text-[#6BA5C4] text-[10px] gap-1" title="Duplicate & edit before sending">
+                            <Copy className="w-3.5 h-3.5" />
+                            Duplicate
+                          </Button>
+                        </td>
                       </tr>
                     ))}
                     {filteredHistory.length === 0 && (
-                      <tr><td colSpan={9} className="py-8 text-center text-[#7A8599] text-sm">No notification history found.</td></tr>
+                      <tr><td colSpan={10} className="py-8 text-center text-[#7A8599] text-sm">No notification history found.</td></tr>
                     )}
                   </tbody>
                 </table>
@@ -928,10 +968,19 @@ export default function Notifications() {
         <DialogContent className="bg-[#FFF8ED] border-[#E8E0D4] max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-[#1A2744]">
-              {editingBroadcast ? 'Edit Broadcast' : 'Send Broadcast'}
+              {isDuplicate ? 'Duplicate & Edit Broadcast' : editingBroadcast ? 'Edit Broadcast' : 'Send Broadcast'}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
+            {isDuplicate && (
+              <div className="bg-[#E1EFF6] rounded-[10px] p-3 flex items-start gap-2">
+                <Copy className="w-4 h-4 text-[#6BA5C4] shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-xs font-semibold text-[#1A2744]">Duplicated Broadcast</p>
+                  <p className="text-[10px] text-[#7A8599] mt-0.5">This is a copy of an existing notification. Edit as needed, then send or schedule it.</p>
+                </div>
+              </div>
+            )}
             <div>
               <Label className="text-xs text-[#7A8599]">Title</Label>
               <Input

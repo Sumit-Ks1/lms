@@ -90,6 +90,9 @@
 │   │   │   ├── product-catalog.tsx
 │   │   │   ├── reel-management.tsx
 │   │   │   ├── ugc-moderation.tsx
+│   │   │   ├── video-library.tsx
+│   │   │   ├── champions.tsx
+│   │   │   ├── notifications.tsx
 │   │   │   ├── analytics.tsx
 │   │   │   ├── settings.tsx
 │   │   │   └── workflow-page.tsx
@@ -111,7 +114,7 @@
 The entire app runs on a single route (`/`). Navigation is handled via `useState<PageId>` in `src/app/page.tsx`:
 
 ```typescript
-type PageId = 'dashboard' | 'home' | 'learning' | 'assessments' | 'products' | 'reels' | 'ugc' | 'analytics' | 'settings' | 'workflow';
+type PageId = 'dashboard' | 'home' | 'learning' | 'assessments' | 'products' | 'reels' | 'ugc' | 'videos' | 'champions' | 'notifications' | 'analytics' | 'settings' | 'workflow';
 
 // In page.tsx:
 const [activePage, setActivePage] = useState<PageId>('dashboard');
@@ -120,6 +123,9 @@ const renderPage = () => {
   switch (activePage) {
     case 'dashboard': return <DashboardOverview />;
     case 'home': return <HomeManagement />;
+    case 'videos': return <VideoLibrary />;
+    case 'champions': return <Champions />;
+    case 'notifications': return <Notifications />;
     // ... etc
   }
 };
@@ -232,10 +238,14 @@ const renderPage = () => {
 1. **Recommendations Table** (6 items):
    - Fields: Title, Category, Priority (High/Medium/Low), Target Group, Scheduled Date, Expiry, Status (Active/Scheduled/Expired/Draft)
    - CRUD with Add/Edit dialog
+   - Target segment support (regions, tiers, roles, languages, experience)
+   - CTA label, linked content, banner image fields
 2. **Urgent Videos Table** (5 items):
-   - Fields: Title, Urgency Level (Critical/Important/Informational), Pin Status, Scheduled Visibility, Status (Live/Scheduled/Expired)
+   - Fields: Title, Video Source, Urgency Level (Critical/Important/Informational), Pin Status, Scheduled Visibility, Status (Live/Scheduled/Expired)
    - CRUD with Add/Edit dialog
    - Pin toggle functionality
+   - Acknowledge required, auto-dismiss, notification push options
+   - Target segment support
 
 **Data Sources**: `recommendations`, `urgentVideos`
 
@@ -249,9 +259,10 @@ const renderPage = () => {
 - Category filter bar (All, Product Knowledge, Science, Soft Skills, Sales, Compliance)
 - Search input
 - Modules table (10 items) with columns: Title, Category, Type, XP Reward, Status, Completion Rate
-- **Status Workflow**: Draft → Review → Published → Archived
+- **Status Workflow**: Draft → Review → Published → Scheduled → Archived
 - Add/Edit dialog with fields: Title, Category, Type (Video/PDF/Quiz/Mixed), XP Reward, Description, Video URL, PDF, Quiz linkage
 - Status change actions (move to next/previous status)
+- Target segment support, mandatory flag, ordering, language, video/quiz ID linking, versioning, thumbnail override
 
 **Data Sources**: `learningModules`, `moduleCategories`
 
@@ -265,11 +276,15 @@ const renderPage = () => {
 1. **Assessments Table** (8 items):
    - Fields: Title, Type (Quiz/Flashcard/MCQ/Scenario), Module, Questions Count, Pass %, XP Reward, Status (Active/Draft/Archived)
    - Add/Edit assessment dialog
+   - Advanced settings: retry policy, cooldown, timer, shuffle, show answers after, XP trigger, certificate, availability window
 2. **XP Rules Table** (10 items):
    - Fields: Action, XP Points, Reward Points, Frequency, Active toggle
    - Example rules: "Complete a learning module" (+50 XP), "Submit a UGC reel" (+100 XP), "Get UGC reel approved" (+200 XP)
+   - Bonus multiplier with start/end date support
+3. **Reward Catalog** (5 items):
+   - Fields: Name, Description, Point Cost, Stock Limit, Stock Remaining, Category, Active toggle
 
-**Data Sources**: `assessments`, `xpRules`
+**Data Sources**: `assessments`, `xpRules`, `rewardCatalog`
 
 ---
 
@@ -313,15 +328,17 @@ const renderPage = () => {
 
 ### 6.6 Reel Management (`reel-management.tsx`)
 
-**Purpose**: Manage the lifecycle of short-form video reels.
+**Purpose**: Manage the lifecycle of short-form video reels (9:16 portrait only).
 
 **Features**:
-- Status filter bar with counts: All, Draft, Pending, Approved, Published, Archived
+- Status filter bar with counts: All, Draft, Pending, Approved, Published, Scheduled, Archived
 - Search input
-- Reels table (10 items): Title, Category, Language, Tags, Scheduled Date, Status, Views
-- **Status Lifecycle**: Draft → Pending → Approved → Published → Archived
+- Reels table (10 items): Title, Category, Language, Tags, Scheduled Date, Expires At, Status, Views
+- **Status Lifecycle**: Draft → Pending → Approved → Published → Scheduled → Archived
 - Upload/Edit dialog: Title, Category, Language, Tags, Scheduled Date
 - Status transition actions
+- Target segment support
+- Video ID linking to Video Library
 
 **Data Sources**: `reels`, `reelCategories`
 
@@ -333,38 +350,120 @@ const renderPage = () => {
 
 **Features**:
 - **Stats Cards** (4): Pending Review, Under Review, Approved, Rejected
-- **Tabs**:
+- **3 Tabs**:
   1. **Pending Review** (card grid):
      - Each card shows: Video thumbnail, Title, Status badge, Champion name + avatar, Region, Date
      - Language + Tags preview on card
      - "Review" button + "Reject" button
-  2. **History** (table):
-     - Columns: Champion, Video Title, Language, Tags, Region, Date, Status, Details
-     - Rejected items show reason with alert icon
-     - Approved items show average review score
+  2. **Approved** (table): Approved items with timestamps and review scores
+  3. **Rejected** (table): Rejected items with timestamps and rejection reasons
+  4. **History** (table): All items with timestamps and full details
 - **Review Dialog** (detailed):
   1. **Video Player**: HTML5 `<video>` element with controls, plays the champion's uploaded video
   2. **Video Info**: Title, Champion name, Region, Date
-  3. **Editable Language**: shadcn `Select` dropdown with 10 Indian languages (Hindi, English, Tamil, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi)
-  4. **Editable Tags**:
-     - Current tags shown as removable badges (click X to remove)
-     - Search/type-to-add input with autocomplete dropdown from `ugcTagOptions`
-     - Press Enter to add custom tags (auto-formatted to lowercase-hyphenated)
-  5. **Review Parameters** (6 sliders, 1-10 scale):
-     - Brand Compliance
-     - Product Accuracy
-     - Video Quality
-     - Language Appropriateness
-     - Competitive Claims
-     - Legal Compliance
-  6. **Action Buttons**: Approve, Save Changes (saves language/tags only), Reject
+  3. **Editable Language**: shadcn `Select` dropdown with 10 Indian languages
+  4. **Editable Tags**: Removable badges + search/type-to-add input with autocomplete
+  5. **Review Parameters** (6 sliders, 1-10 scale): Brand Compliance, Product Accuracy, Video Quality, Language Appropriateness, Competitive Claims, Legal Compliance
+  6. **Action Buttons**: Approve, Save Changes, Reject
 - **Reject Dialog**: Shows video title + champion, textarea for rejection reason
 
 **Data Sources**: `ugcSubmissions`, `ugcLanguages`, `ugcTagOptions`
 
 ---
 
-### 6.8 Analytics (`analytics.tsx`)
+### 6.8 Video Library (`video-library.tsx`)
+
+**Purpose**: Centralized video asset management — all videos (16:9 landscape and 9:16 portrait reels) in one place.
+
+**Features**:
+- **Stats Row** (5 cards): Total Videos, Ready, Processing, Error, 9:16 Reels count
+- **Filter Bar**: Search (by title/tags), Status filter (All/Ready/Processing/Uploading/Error), Aspect Ratio filter (All/16:9/9:16), Sort (Recent/Duration/Size/Most Used)
+- **Video Table** (13 columns): Checkbox, Thumbnail, Title/Tags, Duration, Resolution, Aspect Ratio, Source, Size, Language, Status, Usage, Uploaded By, Actions
+- **Bulk Operations**: Select all checkbox, Bulk Archive, Bulk Tag, Bulk Delete with confirmation dialogs
+- **Upload Dialog**: 4-phase upload simulation (idle → uploading → processing → ready) with progress bar
+- **Video Details Dialog**: Full metadata grid (16+ fields), tags display, delete protection warning for in-use videos, Replace Video button
+- **Delete Dialog**: Prevents deletion of videos with `usageCount > 0`
+- **Status Badges**: ready (green), processing (yellow), uploading (blue), error (red)
+- **Helper Functions**: `formatDuration()`, `formatFileSize()`
+
+**Data Sources**: `videoAssets`, `VideoAsset` type
+
+---
+
+### 6.9 Champions (`champions.tsx`)
+
+**Purpose**: Manage and monitor champion accounts with detailed profiles and XP management.
+
+**Features**:
+- **Stats Row** (4 cards): Total Champions, Active Champions, At Risk, Avg XP
+- **Filter Bar**: Search (name/email), Region select, Tier select, Status select (Active/Inactive/Suspended), Risk Only toggle (Switch)
+- **Champions Table** (10 columns): Avatar+Name/Email, Region/Role, Tier badge, Level badge, XP, Modules (done/in progress), Login Streak (with fire emoji for >7), Status badge, Risk flag, Actions dropdown
+- **Champion Profile Dialog** (max-w-4xl, ScrollArea):
+  - Profile header with avatar, status badge, risk badge, contact info (email, phone, region, tier, level, join date, last active)
+  - Key metrics row (6 cards): Total XP, This Month XP, Modules Done, Assessments, UGC (Submissions/Approved), Login Streak
+  - **XP Trend Chart** (Recharts LineChart) using `championXPWeekly` data
+  - **Module Progress** cards with progress bars and status badges
+  - **Activity Timeline** with color-coded dots per action type
+  - **XP Adjustment section** (inline in profile): amount input + mandatory reason + audit-logged warning
+  - Action buttons: Suspend/Activate, Reset Password
+- **Adjust XP Dialog** (standalone): champion info, amount input, reason textarea, audit warning
+- **Handlers**: `handleAdjustXp()` (validates amount ≠ 0, XP ≥ 0, mandatory reason), `handleToggleStatus()`, `handleResetPassword()`, `handleExportCSV()` (generates real CSV download)
+- **Badge Helper Maps**: tierBadgeClass, levelBadgeClass, statusBadgeClass, moduleStatusBadge, actionDotColor
+
+**Data Sources**: `champions`, `Champion` type, `championActivityTimeline`, `championXPWeekly`, `championModuleProgress`, `regionOptions`, `tierOptions`, `roleOptions`
+
+---
+
+### 6.10 Notifications (`notifications.tsx`)
+
+**Purpose**: Manage notification templates, broadcast messages, and view delivery history.
+
+**3-Tab Layout**:
+
+**Tab 1 — Templates**:
+- **Variable Reference Card**: 8 template variables (`{{champion_name}}`, `{{module_title}}`, `{{xp_earned}}`, `{{badge_name}}`, `{{rejection_reason}}`, `{{days_remaining}}`, `{{scheduled_date}}`, `{{region_name}}`)
+- **Templates Table** (8 items): Columns: Name, Trigger Event, Channel, Message Template, Active (Switch), Notice Days, Frequency Cap, Actions (Edit/Delete)
+- **Add/Edit Template Dialog**: Form with Name, Trigger Event (dropdown from 14 trigger events), Channel (Push/In-app/Both), Message Template (textarea with variable hint), Advance Notice Days, Frequency Cap, Active toggle
+
+**Tab 2 — Broadcast**:
+- **Broadcast Table** (4 items): Columns: Title, Message, Target Segment, Delivery Type, Destination, Scheduled At, Status, Sent At, Recipients, Delivery Rate, Actions
+- **Delivery Type**: Toggle buttons for In-App, Push, Both — each with distinct color styling
+- **Destination Selector**: Dropdown with 13 predefined destinations + Custom deep link option with text input and preview
+- **Predefined Destinations**: Home Banner, App-wide Alert, Leaderboard Page, Profile - XP Dashboard, Profile - Level Badge, UGC Gallery - My Submissions, Urgent Video Section, Learning Module, Assessment Page, Product Catalog Page, Reels Feed, Notification Center, Custom Deep Link
+- **Custom Destination**: When "Custom" is selected, shows a text input field for entering custom deep link URLs (e.g., `/modules/ortho-pro`, `/reels/123`, `/profile/badges`) with gold-themed styling and preview
+- **Delivery Stats Card**: Shown for Sent broadcasts, displays delivery details per broadcast (sent at, delivery type, destination, recipients, delivery rate with progress bar, delivered/failed counts)
+- **Duplicate Function**: Each broadcast row has a Duplicate button (Copy icon) that:
+  - Pre-fills the broadcast dialog with all original data
+  - Appends "(Copy)" to the title
+  - Sets status to Draft, clears schedule
+  - Switches to Broadcast tab
+  - Opens dialog with "Duplicate & Edit Broadcast" title
+  - Shows blue info banner: "This is a copy of an existing notification. Edit as needed, then send or schedule it."
+  - Handles custom destinations correctly (detects if the destination is a custom value vs a preset option)
+
+**Tab 3 — History**:
+- **7 Stats Cards**: Total Sent, Delivered, Partial, Failed, Avg Delivery %, Avg Open Rate %, Total Recipients
+- **Filters**: Search input, Type filter (All/Template/Broadcast), Status filter (All/Delivered/Partial/Failed)
+- **History Table** (8 items): Columns: Title+Message, Type (badge), Channel (badge), Destination (with Navigation icon), Sent At, Recipients, Delivery Rate (colored progress bar), Open Rate (purple progress bar), Status (badge), Actions
+- **Duplicate from History**: Each history row has a "Duplicate" button that:
+  - Converts the history item's channel (Push/In-App/Both) to the broadcast form's deliveryType format
+  - Pre-fills the broadcast dialog with all original data
+  - Appends "(Copy)" to the title
+  - Sets status to Draft, clears schedule
+  - Switches to Broadcast tab and opens the dialog
+  - Handles custom destinations with smart detection
+  - Shows "Duplicate & Edit Broadcast" dialog title with info banner
+
+**Broadcast Dialog Modes**:
+- **New**: Title "Send Broadcast", empty form, button text "Create" or "Send Now"
+- **Edit**: Title "Edit Broadcast", pre-filled with existing data, button text "Update"
+- **Duplicate**: Title "Duplicate & Edit Broadcast", pre-filled with copy of data, blue info banner at top, button text "Create" or "Send Now"
+
+**Data Sources**: `notificationTemplates`, `broadcastNotifications`, `notificationHistory`, `notificationDestinationOptions`, `regionOptions`, `tierOptions`, `roleOptions`
+
+---
+
+### 6.11 Analytics (`analytics.tsx`)
 
 **Purpose**: Data analytics across all LMS modules.
 
@@ -390,7 +489,7 @@ const renderPage = () => {
 
 ---
 
-### 6.9 Settings (`settings.tsx`)
+### 6.12 Settings (`settings.tsx`)
 
 **Purpose**: Role management, governance, and audit logging.
 
@@ -410,7 +509,7 @@ const renderPage = () => {
 
 ---
 
-### 6.10 Workflow Page (`workflow-page.tsx`)
+### 6.13 Workflow Page (`workflow-page.tsx`)
 
 **Purpose**: Visual reference showing how the Admin Dashboard and Champion App interact end-to-end. Used for senior developer review.
 
@@ -418,34 +517,12 @@ const renderPage = () => {
 - **Legend Bar**: Icons for Admin Dashboard (monitor), Champion App (phone), Data Flow (arrow), Two-way Sync (bidirectional arrow)
 - **System Architecture Overview**: Dark navy gradient card showing Admin Dashboard modules on left, Champion App screens on right, Shared Data Layer in center with "Real-time sync"
 - **6 Expandable Workflow Sections** (accordion-style):
-
-  1. **Learning Module Lifecycle** (4 steps):
-     - Step 1: Admin creates module (Draft → Published) → Champion sees in Learn tab
-     - Step 2: Champion completes module (+XP, badge) → Admin sees analytics
-     - Step 3: Admin creates assessment → Champion takes quiz (+XP)
-     - Step 4: Champion sees leaderboard → Admin sees champion analytics (two-way sync)
-
-  2. **UGC Content Submission & Moderation** (3 steps):
-     - Step 1: Champion creates/records reel with language & tags → Admin sees pending submission
-     - Step 2: Admin reviews with video player, scoring, editable language/tags → Approve (+200 XP) or Reject
-     - Step 3: Approved UGC becomes Published reel → Champion sees in Reels Feed
-
-  3. **Reel Management & Engagement** (3 steps):
-     - Step 1: Admin uploads/schedules reel (Draft → Published) → Champion sees in Reels Feed
-     - Step 2: Champion shares reel (+15 XP per share) → Admin sees engagement analytics
-     - Step 3: Admin manages lifecycle (Draft→Published→Archived) → Champion feed updates
-
-  4. **Assessment & Rewards Flow** (2 steps):
-     - Step 1: Admin sets XP/reward rules → Champion takes assessment (+XP, badges)
-     - Step 2: Admin tracks quiz performance and XP distribution in analytics
-
-  5. **Product Catalog & Discovery** (2 steps):
-     - Step 1: Admin adds products with images → Champion browses catalog
-     - Step 2: View analytics tracked back to admin
-
-  6. **Home Management & Recommendations** (2 steps):
-     - Step 1: Admin sets recommendations & urgent videos → Champion sees on home feed
-     - Step 2: Watch stats tracked back to admin
+  1. Learning Module Lifecycle (4 steps)
+  2. UGC Content Submission & Moderation (3 steps)
+  3. Reel Management & Engagement (3 steps)
+  4. Assessment & Rewards Flow (2 steps)
+  5. Product Catalog & Discovery (2 steps)
+  6. Home Management & Recommendations (2 steps)
 
 **Visual Elements**:
 - `AdminScreen` component: Browser-like frame with traffic light dots, accent border top
@@ -460,7 +537,18 @@ const renderPage = () => {
 
 All types are defined in `src/components/admin/data.ts`.
 
-### 7.1 Recommendation
+### 7.1 TargetSegment
+```typescript
+type TargetSegment = {
+  regions: string[];
+  tiers: string[];
+  roles: string[];
+  languages: string[];
+  experienceLevel: string[];
+};
+```
+
+### 7.2 Recommendation
 ```typescript
 type Recommendation = {
   id: number;
@@ -468,25 +556,35 @@ type Recommendation = {
   category: string;
   priority: "High" | "Medium" | "Low";
   targetGroup: string;
+  targetSegment: TargetSegment;
   scheduledDate: string;
   expiry: string;
   status: "Active" | "Scheduled" | "Expired" | "Draft";
+  ctaLabel: string;
+  linkedContent: string;
+  bannerImage: string;
 };
 ```
 
-### 7.2 UrgentVideo
+### 7.3 UrgentVideo
 ```typescript
 type UrgentVideo = {
   id: number;
   title: string;
+  videoSource: string;
   urgencyLevel: "Critical" | "Important" | "Informational";
   pinStatus: boolean;
   scheduledVisibility: string;
   status: "Live" | "Scheduled" | "Expired";
+  acknowledgeRequired: boolean;
+  autoDismiss: boolean;
+  autoDismissHours: number;
+  notificationPush: boolean;
+  targetSegment: TargetSegment;
 };
 ```
 
-### 7.3 LearningModule
+### 7.4 LearningModule
 ```typescript
 type LearningModule = {
   id: number;
@@ -494,27 +592,75 @@ type LearningModule = {
   category: string;
   type: "Video" | "PDF" | "Quiz" | "Mixed";
   xpReward: number;
-  status: "Draft" | "Review" | "Published" | "Archived";
+  status: "Draft" | "Review" | "Published" | "Scheduled" | "Archived";
   completionRate: number;
   description: string;
+  scheduledAt: string;
+  expiresAt: string;
+  publishedAt: string;
+  targetSegment: TargetSegment;
+  mandatory: boolean;
+  order: number;
+  language: string[];
+  videoId: number | null;
+  quizId: number | null;
+  version: number;
+  thumbnailOverride: string;
 };
 ```
 
-### 7.4 Assessment
+### 7.5 VideoAsset
+```typescript
+type VideoAsset = {
+  id: number;
+  originalName: string;
+  storagePath: string;
+  cdnUrl: string;
+  duration: number; // seconds
+  resolution: string;
+  aspectRatio: "16:9" | "9:16";
+  codec: string;
+  fileSizeMb: number;
+  thumbnailUrl: string;
+  language: string;
+  uploadedAt: string;
+  processedAt: string;
+  status: "uploading" | "processing" | "ready" | "error";
+  tags: string[];
+  usageCount: number;
+  fps: number;
+  audioChannels: number;
+  uploadedBy: string;
+  source: "upload" | "library" | "ugc";
+};
+```
+
+### 7.6 Assessment
 ```typescript
 type Assessment = {
   id: number;
   title: string;
-  type: "Quiz" | "Flashcard" | "MCQ" | "Scenario";
+  type: "MCQ" | "True/False" | "Scenario" | "Flashcard" | "Quiz";
   module: string;
   questionsCount: number;
   passPercent: number;
   xpReward: number;
   status: "Active" | "Draft" | "Archived";
+  retryPolicy: "Unlimited" | "Max 3" | "Max 5";
+  retryCooldownHours: number;
+  timerMinutes: number;
+  shuffleQuestions: boolean;
+  shuffleOptions: boolean;
+  showAnswersAfter: "Never" | "After attempt" | "After pass";
+  xpTrigger: "On completion" | "On pass only" | "Partial XP";
+  certificate: boolean;
+  availabilityWindow: "Always" | "Scheduled";
+  scheduledStart: string;
+  scheduledEnd: string;
 };
 ```
 
-### 7.5 XPRule
+### 7.7 XPRule
 ```typescript
 type XPRule = {
   id: number;
@@ -523,10 +669,27 @@ type XPRule = {
   rewardPoints: number;
   frequency: string;
   active: boolean;
+  bonusMultiplier: number;
+  bonusStart: string;
+  bonusEnd: string;
 };
 ```
 
-### 7.6 Product
+### 7.8 RewardCatalogItem
+```typescript
+type RewardCatalogItem = {
+  id: number;
+  name: string;
+  description: string;
+  pointCost: number;
+  stockLimit: number;
+  stockRemaining: number;
+  category: string;
+  active: boolean;
+};
+```
+
+### 7.9 Product
 ```typescript
 type Product = {
   id: number;
@@ -545,7 +708,7 @@ type Product = {
 };
 ```
 
-### 7.7 Reel
+### 7.10 Reel
 ```typescript
 type Reel = {
   id: number;
@@ -554,13 +717,16 @@ type Reel = {
   language: string;
   tags: string[];
   scheduledDate: string;
-  status: "Draft" | "Pending" | "Approved" | "Published" | "Archived";
+  expiresAt: string;
+  status: "Draft" | "Pending" | "Approved" | "Published" | "Scheduled" | "Archived";
   views: number;
   thumbnail: string;
+  targetSegment: TargetSegment;
+  videoId: number | null;
 };
 ```
 
-### 7.8 UGCSubmission
+### 7.11 UGCSubmission
 ```typescript
 type UGCSubmission = {
   id: number;
@@ -585,7 +751,83 @@ type UGCSubmission = {
 };
 ```
 
-### 7.9 Role
+### 7.12 Champion
+```typescript
+type Champion = {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  avatar: string;       // 2-letter initials
+  region: string;
+  tier: "Gold" | "Silver" | "Bronze";
+  level: string;
+  xp: number;
+  thisMonthXp: number;
+  status: "Active" | "Inactive" | "Suspended";
+  joinDate: string;
+  lastActive: string;
+  loginStreak: number;
+  modulesCompleted: number;
+  modulesInProgress: number;
+  assessmentsCompleted: number;
+  ugcSubmitted: number;
+  ugcApproved: number;
+  riskFlag: boolean;
+  riskReason?: string;
+};
+```
+
+### 7.13 NotificationTemplate
+```typescript
+type NotificationTemplate = {
+  id: number;
+  name: string;
+  triggerEvent: string;
+  channel: "Push" | "In-app" | "Both";
+  messageTemplate: string;
+  active: boolean;
+  advanceNoticeDays: number;
+  frequencyCap: string;
+};
+```
+
+### 7.14 BroadcastNotification
+```typescript
+type BroadcastNotification = {
+  id: number;
+  title: string;
+  message: string;
+  targetSegment: TargetSegment;
+  scheduledAt: string;
+  status: "Draft" | "Scheduled" | "Sent";
+  sentAt: string;
+  recipientCount: number;
+  deliveryRate: number;
+  deliveryType: ("In-App" | "Push")[];
+  destination: string;
+};
+```
+
+### 7.15 NotificationHistoryItem
+```typescript
+type NotificationHistoryItem = {
+  id: number;
+  title: string;
+  message: string;
+  type: "Template" | "Broadcast";
+  channel: "Push" | "In-App" | "Both";
+  destination: string;
+  targetSegment: TargetSegment;
+  sentAt: string;
+  recipientCount: number;
+  deliveryRate: number;
+  openRate: number;
+  status: "Delivered" | "Partial" | "Failed";
+};
+```
+
+### 7.16 Role
 ```typescript
 type Role = {
   id: number;
@@ -596,7 +838,7 @@ type Role = {
 };
 ```
 
-### 7.10 AuditLogEntry
+### 7.17 AuditLogEntry
 ```typescript
 type AuditLogEntry = {
   id: number;
@@ -608,7 +850,7 @@ type AuditLogEntry = {
 };
 ```
 
-### 7.11 Reference Arrays
+### 7.18 Reference Arrays
 
 ```typescript
 // Learning module categories
@@ -629,6 +871,31 @@ const ugcTagOptions = [
   "sales-pitch", "customer-review", "feature-showcase", "behind-the-scenes",
   "ortho", "memory-foam", "latex", "spring", "foam", "coir", "eco", "premium",
 ];
+
+// Notification destination options (13 predefined + Custom)
+const notificationDestinationOptions = [
+  "Home Banner", "App-wide Alert", "Leaderboard Page",
+  "Profile - XP Dashboard", "Profile - Level Badge",
+  "UGC Gallery - My Submissions", "Urgent Video Section",
+  "Learning Module", "Assessment Page", "Product Catalog Page",
+  "Reels Feed", "Notification Center", "Custom Deep Link", "Custom",
+];
+
+// Notification trigger events (14)
+const triggerEvents = [
+  'Module published', 'Module scheduled to publish',
+  'UGC approved', 'UGC rejected', 'UGC submitted',
+  'XP threshold reached', 'Level achieved', 'Urgent video pinned',
+  'Quiz deadline approaching', 'Assessment passed', 'Assessment failed',
+  'Daily login streak', 'New badge earned', 'Leaderboard update',
+];
+
+// Region/Tier/Role/Language/Experience options
+const regionOptions = ["North", "South", "East", "West", "All India"];
+const tierOptions = ["Gold", "Silver", "Bronze", "All"];
+const roleOptions = ["Sales Rep", "Dealer", "Distributor", "Field Manager"];
+const languageOptions = ["Hindi", "English", "Tamil", "Telugu", "Kannada", "Malayalam", "Bengali", "Marathi", "Gujarati", "Punjabi"];
+const experienceOptions = ["New (0-3 months)", "Mid (3-12 months)", "Veteran (1+ year)"];
 ```
 
 ---
@@ -637,19 +904,29 @@ const ugcTagOptions = [
 
 | Data Array | Count | Key Fields |
 |-----------|-------|------------|
-| `dashboardMetrics` | 1 object | 6 KPI values |
+| `dashboardMetrics` | 1 object | 6+ KPI values |
 | `weeklyModulesCompleted` | 8 entries | Week + completed count |
 | `dailyActiveUsers` | 7 entries | Day + user count |
 | `contentStatusBreakdown` | 4 entries | Status + count + color |
 | `recentActivity` | 8 entries | User + action + target + time |
-| `recommendations` | 6 items | Full Recommendation type |
-| `urgentVideos` | 5 items | Full UrgentVideo type |
-| `learningModules` | 10 items | Full LearningModule type |
-| `assessments` | 8 items | Full Assessment type |
-| `xpRules` | 10 items | Full XPRule type |
+| `schedulerStatus` | 5 entries | Item + type + scheduledAt + action + status |
+| `recommendations` | 6 items | Full Recommendation type with target segments |
+| `urgentVideos` | 5 items | Full UrgentVideo type with target segments |
+| `learningModules` | 10 items | Full LearningModule type with scheduling |
+| `videoAssets` | 15 items | Full VideoAsset type (9 landscape 16:9 + 6 portrait 9:16) |
+| `assessments` | 8 items | Full Assessment type with advanced settings |
+| `xpRules` | 10 items | Full XPRule type with bonus multiplier |
+| `rewardCatalog` | 5 items | Full RewardCatalogItem type |
 | `products` | 8 items | Full Product type with images |
-| `reels` | 10 items | Full Reel type |
+| `reels` | 10 items | Full Reel type with video linking |
 | `ugcSubmissions` | 8 items | Full UGCSubmission type |
+| `champions` | 10 items | Full Champion type |
+| `championXPWeekly` | 10 entries | Champion ID + weekly XP data (8 weeks) |
+| `championModuleProgress` | 10 entries | Champion ID + module progress |
+| `championActivityTimeline` | 10 entries | Champion ID + activity events |
+| `notificationTemplates` | 8 items | Full NotificationTemplate type |
+| `broadcastNotifications` | 4 items | Full BroadcastNotification type |
+| `notificationHistory` | 8 items | Full NotificationHistoryItem type |
 | `roles` | 5 items | Full Role type |
 | `governanceRules` | 8 items | Rule + category + active |
 | `auditLog` | 10 items | Full AuditLogEntry type |
@@ -668,18 +945,41 @@ const ugcTagOptions = [
 ## 9. Sidebar Navigation
 
 ```typescript
-// From sidebar.tsx
-const navItems: { id: PageId; label: string; icon: React.ElementType }[] = [
-  { id: 'dashboard',  label: 'Dashboard',          icon: LayoutDashboard },
-  { id: 'home',       label: 'Home Management',    icon: Home },
-  { id: 'learning',   label: 'Learning Modules',   icon: BookOpen },
-  { id: 'assessments',label: 'Assessments & Rewards',icon: Award },
-  { id: 'products',   label: 'Product Catalog',     icon: Package },
-  { id: 'reels',      label: 'Reel Management',     icon: Film },
-  { id: 'ugc',        label: 'UGC Moderation',      icon: ShieldCheck },
-  { id: 'analytics',  label: 'Analytics',           icon: BarChart3 },
-  { id: 'settings',   label: 'Settings',            icon: Settings },
-  { id: 'workflow',   label: 'Workflow',            icon: GitBranch },
+// From sidebar.tsx — 4 sections, 13 nav items
+const navSections = [
+  {
+    label: 'Overview',
+    items: [
+      { id: 'dashboard',  label: 'Dashboard',          icon: LayoutDashboard },
+    ],
+  },
+  {
+    label: 'Content',
+    items: [
+      { id: 'home',       label: 'Home Management',    icon: Home },
+      { id: 'learning',   label: 'Learning Modules',   icon: BookOpen },
+      { id: 'assessments',label: 'Assessments & Rewards',icon: Award },
+      { id: 'videos',     label: 'Video Library',       icon: Video },
+      { id: 'products',   label: 'Product Catalog',     icon: Package },
+      { id: 'reels',      label: 'Reel Management',     icon: Film },
+    ],
+  },
+  {
+    label: 'Community',
+    items: [
+      { id: 'ugc',        label: 'UGC Moderation',      icon: ShieldCheck },
+      { id: 'champions',  label: 'Champions',            icon: Users },
+      { id: 'notifications', label: 'Notifications',     icon: Bell },
+    ],
+  },
+  {
+    label: 'Insights',
+    items: [
+      { id: 'analytics',  label: 'Analytics',           icon: BarChart3 },
+      { id: 'workflow',   label: 'Workflow',            icon: GitBranch },
+      { id: 'settings',   label: 'Settings',            icon: Settings },
+    ],
+  },
 ];
 ```
 
@@ -690,7 +990,7 @@ const navItems: { id: PageId; label: string; icon: React.ElementType }[] = [
 - Inactive hover: `bg-[#2D3E5F]`
 - Icon color (inactive): `#7A8599`
 - Collapsible: 260px ↔ 72px
-- Logo: Green rounded square with Moon icon + "Sleepwell / Champion LMS Admin" text
+- Logo: Green rounded square with Moon icon + "Sleepwell / Super Admin Portal" text
 
 ---
 
@@ -707,6 +1007,8 @@ This is the core relationship between the two apps:
 6. **Admin adds product to catalog** → Champion can browse it
 7. **Admin approves UGC** → Champion gets notification + 200 XP
 8. **Admin rejects UGC** → Champion gets rejection reason
+9. **Admin sends broadcast** → Champion receives notification (In-App or Push)
+10. **Admin adjusts champion XP** → Champion sees updated XP total
 
 ### 10.2 Champion → Admin Flows
 1. **Champion submits UGC reel** → Admin sees in UGC Moderation queue
@@ -720,6 +1022,7 @@ This is the core relationship between the two apps:
 - Leaderboard ↔ Champion Analytics
 - Reel engagement ↔ Reels Analytics
 - Product views ↔ Catalog Analytics
+- Notification delivery ↔ Notification History
 
 ---
 
@@ -738,6 +1041,7 @@ The Champion App is a **mobile app** with these screens (shown as mockups in the
 | Create Reel | Video record/upload with language + tag selection |
 | Chat Bot | AI-powered assistant for product queries |
 | XP & Rewards | Points history, reward redemption |
+| Notifications | In-app notification center with destination deep links |
 
 **Bottom Tab Bar**: Home | Learn | Reels | Catalog | Board
 
@@ -776,6 +1080,43 @@ The Champion App is a **mobile app** with these screens (shown as mockups in the
 - Mobile: sidebar becomes overlay with hamburger menu
 - Cards/tables adapt with responsive grid (1/2/3 columns)
 - `useIsMobile()` hook available (768px breakpoint)
+
+### 12.7 Notification Duplicate Function
+- **From Broadcast tab**: `duplicateBroadcast()` takes a `BroadcastNotification`, pre-fills form with "(Copy)" suffix, sets Draft status, clears schedule
+- **From History tab**: `duplicateHistory()` takes a `NotificationHistoryItem`, converts channel to deliveryType, pre-fills form similarly
+- Both switch to the Broadcast tab and open the dialog with "Duplicate & Edit Broadcast" title
+- Blue info banner shown at top of dialog: "This is a copy of an existing notification. Edit as needed, then send or schedule it."
+- Smart custom destination detection: if the destination is not in the predefined list, it's treated as a custom deep link
+- `isDuplicate` state flag distinguishes between new, edit, and duplicate dialog modes
+
+### 12.8 Notification Destination & Deep Linking
+- Each notification has a `destination` field specifying where it navigates in the Champion App
+- Predefined destinations cover all major app screens (Home Banner, Leaderboard, etc.)
+- Custom deep link option allows admin to enter arbitrary app paths (e.g., `/modules/ortho-pro`)
+- Destination preview shown below the dropdown when a selection is made
+- Custom destination preview shown in gold-themed box
+
+### 12.9 Notification Delivery Types
+- Three toggle buttons in broadcast dialog: In-App, Push, Both
+- Each button has distinct color: In-App (green), Push (blue), Both (gold)
+- Active state shows solid color; partially active shows translucent background
+- Validation ensures at least one delivery type is selected
+- Delivery type stored as `('In-App' | 'Push')[]` in BroadcastNotification
+
+### 12.10 Video Library
+- All videos (16:9 landscape + 9:16 portrait) are stored in a centralized Video Library
+- Videos are differentiated by `aspectRatio` field: "16:9" or "9:16"
+- Reel Management only shows 9:16 videos; Learning Modules reference 16:9 videos
+- Bulk operations: select multiple videos for archive, tag, or delete
+- Upload simulation: 4-phase progress (idle → uploading → processing → ready)
+- Delete protection: cannot delete videos with `usageCount > 0`
+
+### 12.11 Champion XP Management
+- XP can be adjusted (increased or decreased) via the champion profile
+- Adjustment requires a mandatory reason (audit trail)
+- Validation: XP cannot go below 0, adjustment amount cannot be 0
+- Adjustments are logged in the audit trail
+- CSV export available for champion data
 
 ---
 
@@ -872,4 +1213,4 @@ const nextConfig = {
 
 ---
 
-*End of context file. This document provides a complete reference of the Sleepwell Champion LMS Admin Dashboard for AI-assisted development.*
+*This document provides a complete reference of the Sleepwell Champion LMS Admin Dashboard for AI-assisted development.*
