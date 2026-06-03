@@ -38,6 +38,7 @@ import {
   GripVertical,
   Globe,
   Shield,
+  Play,
 } from 'lucide-react';
 import {
   learningModules,
@@ -380,6 +381,7 @@ export default function LearningModules() {
                       className="border-[#E8E0D4]"
                     />
                   </th>
+                  <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Preview</th>
                   <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Title</th>
                   <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Category</th>
                   <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Type</th>
@@ -401,6 +403,18 @@ export default function LearningModules() {
                           onCheckedChange={() => toggleSelect(mod.id)}
                           className="border-[#E8E0D4]"
                         />
+                      </td>
+                      <td className="py-3 px-3">
+                        {mod.videoId ? (
+                          <div className="flex flex-col items-center gap-1">
+                            <div className="w-20 h-11 rounded-[6px] bg-gradient-to-r from-[#1A2744]/10 to-[#1A2744]/5 flex items-center justify-center shrink-0 border border-[#E8E0D4]">
+                              <Play className="w-4 h-4 text-[#7A8599]" />
+                            </div>
+                            <span className="inline-flex items-center px-1.5 py-0.5 bg-[#E1EFF6] text-[#6BA5C4] text-[9px] font-semibold rounded-full">16:9</span>
+                          </div>
+                        ) : (
+                          <span className="text-[#7A8599]">—</span>
+                        )}
                       </td>
                       <td className="py-3 px-3">
                         <div className="flex items-center gap-2">
@@ -492,7 +506,7 @@ export default function LearningModules() {
                   );
                 })}
                 {filtered.length === 0 && (
-                  <tr><td colSpan={9} className="py-8 text-center text-[#7A8599]">No modules found.</td></tr>
+                  <tr><td colSpan={10} className="py-8 text-center text-[#7A8599]">No modules found.</td></tr>
                 )}
               </tbody>
             </table>
@@ -611,12 +625,27 @@ export default function LearningModules() {
                 >
                   <SelectTrigger className="bg-white border-[#E8E0D4] rounded-[10px]"><SelectValue placeholder="Select from video library" /></SelectTrigger>
                   <SelectContent>
-                    {videoAssets.filter((va) => va.status === 'ready').map((va) => (
+                    {videoAssets.filter((va) => va.status === 'ready' && va.aspectRatio === '16:9').map((va) => (
                       <SelectItem key={va.id} value={String(va.id)}>{va.originalName}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+                <p className="text-[10px] text-[#7A8599] mt-1">Only 16:9 landscape videos are available for learning modules</p>
               </div>
+
+              {/* 16:9 Video Preview */}
+              {form.videoId && (
+                <div className="flex items-center gap-3">
+                  <div className="w-24 h-14 rounded-[8px] bg-gradient-to-r from-[#1A2744]/10 to-[#1A2744]/5 flex items-center justify-center border border-[#E8E0D4]">
+                    <Play className="w-6 h-6 text-[#7A8599]" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-[#1A2744]">16:9 Video Preview</p>
+                    <p className="text-[10px] text-[#7A8599]">Landscape orientation</p>
+                    <span className="inline-flex items-center px-1.5 py-0.5 bg-[#E1EFF6] text-[#6BA5C4] text-[9px] font-semibold rounded-full">16:9</span>
+                  </div>
+                </div>
+              )}
 
               {/* Quiz Link */}
               <div className="space-y-1.5">

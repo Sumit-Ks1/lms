@@ -30,6 +30,8 @@ import {
   Bell,
   Clock,
   Eye,
+  Play,
+  Film,
 } from 'lucide-react';
 import {
   recommendations,
@@ -45,6 +47,9 @@ import {
 } from './data';
 
 const recCategories = ['All', 'Product Training', 'Sales Strategy', 'Soft Skills', 'Compliance'];
+
+// Helper: 9:16 reel videos that are ready
+const reelVideos916 = videoAssets.filter((va) => va.aspectRatio === '9:16' && va.status === 'ready');
 
 function MultiSelect({
   label,
@@ -119,6 +124,7 @@ const defaultRecForm = {
   ctaLabel: '',
   linkedContent: '',
   bannerImage: '',
+  videoSourceId: '',
   targetSegment: { regions: [] as string[], tiers: [] as string[], roles: [] as string[], languages: [] as string[], experienceLevel: [] as string[] } as TargetSegment,
 };
 
@@ -154,6 +160,13 @@ export default function HomeManagement() {
   const [recForm, setRecForm] = useState({ ...defaultRecForm });
   const [vidForm, setVidForm] = useState({ ...defaultVidForm });
 
+  // Reel source quick-pick dialog states
+  const [recReelSourceOpen, setRecReelSourceOpen] = useState(false);
+  const [vidReelSourceOpen, setVidReelSourceOpen] = useState(false);
+
+  // Track local videoSourceId for recommendations (not in data.ts type)
+  const [recVideoSourceMap, setRecVideoSourceMap] = useState<Record<number, string>>({});
+
   const filteredRecs = recData.filter((r) => {
     const matchSearch = r.title.toLowerCase().includes(searchRec.toLowerCase()) || r.category.toLowerCase().includes(searchRec.toLowerCase());
     const matchCat = recCategoryFilter === 'All' || r.category === recCategoryFilter;
@@ -183,6 +196,7 @@ export default function HomeManagement() {
         ctaLabel: rec.ctaLabel || '',
         linkedContent: rec.linkedContent || '',
         bannerImage: rec.bannerImage || '',
+        videoSourceId: recVideoSourceMap[rec.id] || '',
         targetSegment: rec.targetSegment ? { ...rec.targetSegment } : { ...defaultRecForm.targetSegment },
       });
     } else {
@@ -235,10 +249,21 @@ export default function HomeManagement() {
         bannerImage: recForm.bannerImage,
         targetSegment: recForm.targetSegment,
       } : r));
+      // Update video source mapping
+      if (recForm.videoSourceId) {
+        setRecVideoSourceMap((prev) => ({ ...prev, [editingRec.id]: recForm.videoSourceId }));
+      } else {
+        setRecVideoSourceMap((prev) => {
+          const next = { ...prev };
+          delete next[editingRec.id];
+          return next;
+        });
+      }
       toast({ title: 'Recommendation updated', description: `${recForm.title} has been updated.` });
     } else {
+      const newId = Date.now();
       const newRec: Recommendation = {
-        id: Date.now(),
+        id: newId,
         title: recForm.title,
         category: recForm.category,
         priority: recForm.priority,
@@ -252,6 +277,10 @@ export default function HomeManagement() {
         targetSegment: recForm.targetSegment,
       };
       setRecData([...recData, newRec]);
+      // Store video source mapping
+      if (recForm.videoSourceId) {
+        setRecVideoSourceMap((prev) => ({ ...prev, [newId]: recForm.videoSourceId }));
+      }
       toast({ title: 'Recommendation added', description: `${recForm.title} has been created.` });
     }
     setRecDialogOpen(false);
@@ -312,6 +341,11 @@ export default function HomeManagement() {
 
   const deleteRec = (id: number) => {
     setRecData(recData.filter((r) => r.id !== id));
+    setRecVideoSourceMap((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
     toast({ title: 'Recommendation deleted' });
   };
 
@@ -321,8 +355,13 @@ export default function HomeManagement() {
   };
 
   const duplicateRec = (rec: Recommendation) => {
-    const dup: Recommendation = { ...rec, id: Date.now(), title: `${rec.title} (Copy)`, status: 'Draft' };
+    const dupId = Date.now();
+    const dup: Recommendation = { ...rec, id: dupId, title: `${rec.title} (Copy)`, status: 'Draft' };
     setRecData([...recData, dup]);
+    // Also copy video source mapping if it exists
+    if (recVideoSourceMap[rec.id]) {
+      setRecVideoSourceMap((prev) => ({ ...prev, [dupId]: recVideoSourceMap[rec.id] }));
+    }
     toast({ title: 'Recommendation duplicated', description: `${dup.title} has been created as Draft.` });
   };
 
@@ -342,6 +381,28 @@ export default function HomeManagement() {
   const changeRecStatus = (id: number, newStatus: Recommendation['status']) => {
     setRecData(recData.map((r) => r.id === id ? { ...r, status: newStatus } : r));
     toast({ title: `Status changed to ${newStatus}` });
+  };
+
+  // Handle picking a reel from the quick dialog for recommendations
+  const pickRecReelSource = (videoId: string) => {
+    setRecForm({ ...defaultRecForm, videoSourceId: videoId, targetSegment: { ...defaultRecForm.targetSegment } });
+    setEditingRec(null);
+    setRecReelSourceOpen(false);
+    setRecDialogOpen(true);
+  };
+
+  // Handle picking a reel from the quick dialog for urgent videos
+  const pickVidReelSource = (videoId: string) => {
+    const va = videoAssets.find((v) => `video-${v.id}` === videoId);
+    setVidForm({
+      ...defaultVidForm,
+      videoSource: videoId,
+      title: va ? va.originalName.replace(/\.mp4$/i, '').replace(/-/g, ' ') : '',
+      targetSegment: { ...defaultVidForm.targetSegment },
+    });
+    setEditingVid(null);
+    setVidReelSourceOpen(false);
+    setVidDialogOpen(true);
   };
 
   const getPriorityBadge = (priority: string) => {
@@ -430,6 +491,9 @@ export default function HomeManagement() {
                       <SelectItem value="Draft">Draft</SelectItem>
                     </SelectContent>
                   </Select>
+                  <Button variant="outline" className="border-[#E8E0D4] rounded-[10px] h-9 text-xs" onClick={() => setRecReelSourceOpen(true)}>
+                    <Film className="w-4 h-4 mr-1" /> Reel Source
+                  </Button>
                   <Button onClick={() => openRecDialog(null)} className="bg-[#5E9A64] hover:bg-[#3D6B42] text-white rounded-[10px] h-9">
                     <Plus className="w-4 h-4 mr-1" /> Add
                   </Button>
@@ -441,6 +505,7 @@ export default function HomeManagement() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-[#E8E0D4]">
+                      <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Reel Preview</th>
                       <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Title</th>
                       <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Category</th>
                       <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Priority</th>
@@ -452,47 +517,62 @@ export default function HomeManagement() {
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredRecs.map((rec) => (
-                      <tr key={rec.id} className="border-b border-[#E8E0D4]/50 hover:bg-[#F5EFE3]/50 transition-colors">
-                        <td className="py-3 px-3 font-medium text-[#1A2744] max-w-[200px] truncate">{rec.title}</td>
-                        <td className="py-3 px-3 text-[#7A8599]">{rec.category}</td>
-                        <td className="py-3 px-3">{getPriorityBadge(rec.priority)}</td>
-                        <td className="py-3 px-3 text-[#7A8599] text-xs">{rec.targetGroup}</td>
-                        <td className="py-3 px-3 text-[#7A8599] text-xs">{rec.scheduledDate}</td>
-                        <td className="py-3 px-3 text-[#7A8599] text-xs">{rec.expiry}</td>
-                        <td className="py-3 px-3">{getStatusBadge(rec.status)}</td>
-                        <td className="py-3 px-3 text-right">
-                          <div className="flex items-center justify-end gap-0.5">
-                            <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E1EFF6]" onClick={() => openRecDialog(rec)} title="Edit">
-                              <Edit2 className="w-3.5 h-3.5 text-[#6BA5C4]" />
-                            </Button>
-                            <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E6F2E8]" onClick={() => duplicateRec(rec)} title="Duplicate">
-                              <Copy className="w-3.5 h-3.5 text-[#5E9A64]" />
-                            </Button>
-                            {rec.status === 'Draft' && (
-                              <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E1EFF6]" onClick={() => changeRecStatus(rec.id, 'Scheduled')} title="Schedule">
-                                <Calendar className="w-3.5 h-3.5 text-[#6BA5C4]" />
-                              </Button>
+                    {filteredRecs.map((rec) => {
+                      const recVidSourceId = recVideoSourceMap[rec.id];
+                      const hasLinkedVideo = !!recVidSourceId;
+                      return (
+                        <tr key={rec.id} className="border-b border-[#E8E0D4]/50 hover:bg-[#F5EFE3]/50 transition-colors">
+                          <td className="py-3 px-3">
+                            {hasLinkedVideo ? (
+                              <div className="w-9 h-16 rounded-[6px] bg-gradient-to-b from-[#1A2744]/20 to-[#1A2744]/5 flex items-center justify-center shrink-0 border border-[#E8E0D4]">
+                                <Play className="w-3 h-3 text-[#7A8599]" />
+                              </div>
+                            ) : (
+                              <div className="w-9 h-16 rounded-[6px] bg-[#F5EFE3]/50 border border-dashed border-[#E8E0D4] flex items-center justify-center shrink-0">
+                                <span className="text-[8px] text-[#7A8599]/50">—</span>
+                              </div>
                             )}
-                            {rec.status === 'Scheduled' && (
-                              <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E6F2E8]" onClick={() => changeRecStatus(rec.id, 'Active')} title="Activate">
-                                <Eye className="w-3.5 h-3.5 text-[#5E9A64]" />
+                          </td>
+                          <td className="py-3 px-3 font-medium text-[#1A2744] max-w-[200px] truncate">{rec.title}</td>
+                          <td className="py-3 px-3 text-[#7A8599]">{rec.category}</td>
+                          <td className="py-3 px-3">{getPriorityBadge(rec.priority)}</td>
+                          <td className="py-3 px-3 text-[#7A8599] text-xs">{rec.targetGroup}</td>
+                          <td className="py-3 px-3 text-[#7A8599] text-xs">{rec.scheduledDate}</td>
+                          <td className="py-3 px-3 text-[#7A8599] text-xs">{rec.expiry}</td>
+                          <td className="py-3 px-3">{getStatusBadge(rec.status)}</td>
+                          <td className="py-3 px-3 text-right">
+                            <div className="flex items-center justify-end gap-0.5">
+                              <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E1EFF6]" onClick={() => openRecDialog(rec)} title="Edit">
+                                <Edit2 className="w-3.5 h-3.5 text-[#6BA5C4]" />
                               </Button>
-                            )}
-                            {rec.status === 'Active' && (
-                              <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#F5EFE3]" onClick={() => changeRecStatus(rec.id, 'Expired')} title="Expire">
-                                <Clock className="w-3.5 h-3.5 text-[#7A8599]" />
+                              <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E6F2E8]" onClick={() => duplicateRec(rec)} title="Duplicate">
+                                <Copy className="w-3.5 h-3.5 text-[#5E9A64]" />
                               </Button>
-                            )}
-                            <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#FDE8E8]" onClick={() => deleteRec(rec.id)} title="Delete">
-                              <Trash2 className="w-3.5 h-3.5 text-[#D45B5B]" />
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
+                              {rec.status === 'Draft' && (
+                                <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E1EFF6]" onClick={() => changeRecStatus(rec.id, 'Scheduled')} title="Schedule">
+                                  <Calendar className="w-3.5 h-3.5 text-[#6BA5C4]" />
+                                </Button>
+                              )}
+                              {rec.status === 'Scheduled' && (
+                                <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E6F2E8]" onClick={() => changeRecStatus(rec.id, 'Active')} title="Activate">
+                                  <Eye className="w-3.5 h-3.5 text-[#5E9A64]" />
+                                </Button>
+                              )}
+                              {rec.status === 'Active' && (
+                                <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#F5EFE3]" onClick={() => changeRecStatus(rec.id, 'Expired')} title="Expire">
+                                  <Clock className="w-3.5 h-3.5 text-[#7A8599]" />
+                                </Button>
+                              )}
+                              <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#FDE8E8]" onClick={() => deleteRec(rec.id)} title="Delete">
+                                <Trash2 className="w-3.5 h-3.5 text-[#D45B5B]" />
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
                     {filteredRecs.length === 0 && (
-                      <tr><td colSpan={8} className="py-8 text-center text-[#7A8599]">No recommendations found.</td></tr>
+                      <tr><td colSpan={9} className="py-8 text-center text-[#7A8599]">No recommendations found.</td></tr>
                     )}
                   </tbody>
                 </table>
@@ -536,6 +616,9 @@ export default function HomeManagement() {
                       <SelectItem value="Expired">Expired</SelectItem>
                     </SelectContent>
                   </Select>
+                  <Button variant="outline" className="border-[#E8E0D4] rounded-[10px] h-9 text-xs" onClick={() => setVidReelSourceOpen(true)}>
+                    <Film className="w-4 h-4 mr-1" /> Reel Source
+                  </Button>
                   <Button onClick={() => openVidDialog(null)} className="bg-[#D45B5B] hover:bg-[#B54545] text-white rounded-[10px] h-9">
                     <Plus className="w-4 h-4 mr-1" /> Add
                   </Button>
@@ -547,6 +630,7 @@ export default function HomeManagement() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-[#E8E0D4]">
+                      <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Preview</th>
                       <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Title</th>
                       <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Urgency</th>
                       <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Pin</th>
@@ -559,6 +643,11 @@ export default function HomeManagement() {
                   <tbody>
                     {filteredVids.map((vid) => (
                       <tr key={vid.id} className="border-b border-[#E8E0D4]/50 hover:bg-[#F5EFE3]/50 transition-colors">
+                        <td className="py-3 px-3">
+                          <div className="w-9 h-16 rounded-[6px] bg-gradient-to-b from-[#1A2744]/20 to-[#1A2744]/5 flex items-center justify-center shrink-0 border border-[#E8E0D4]">
+                            <Play className="w-3 h-3 text-[#7A8599]" />
+                          </div>
+                        </td>
                         <td className="py-3 px-3 font-medium text-[#1A2744] max-w-[220px]">
                           <div className="flex items-center gap-2">
                             <AlertTriangle className={`w-4 h-4 shrink-0 ${vid.urgencyLevel === 'Critical' ? 'text-[#D45B5B]' : vid.urgencyLevel === 'Important' ? 'text-[#C49A2A]' : 'text-[#6BA5C4]'}`} />
@@ -596,7 +685,7 @@ export default function HomeManagement() {
                       </tr>
                     ))}
                     {filteredVids.length === 0 && (
-                      <tr><td colSpan={7} className="py-8 text-center text-[#7A8599]">No urgent videos found.</td></tr>
+                      <tr><td colSpan={8} className="py-8 text-center text-[#7A8599]">No urgent videos found.</td></tr>
                     )}
                   </tbody>
                 </table>
@@ -696,6 +785,31 @@ export default function HomeManagement() {
                   <Input value={recForm.linkedContent} onChange={(e) => setRecForm({ ...recForm, linkedContent: e.target.value })} placeholder="e.g. Module name" className="bg-white border-[#E8E0D4] rounded-[10px]" />
                 </div>
               </div>
+
+              {/* Video Source (9:16 Reels only) */}
+              <div className="space-y-1.5">
+                <Label className="text-[#1A2744] text-sm font-medium">Video Source <span className="text-[10px] text-[#7A8599] font-normal">(9:16 Reel)</span></Label>
+                <Select value={recForm.videoSourceId} onValueChange={(v) => setRecForm({ ...recForm, videoSourceId: v })}>
+                  <SelectTrigger className="bg-white border-[#E8E0D4] rounded-[10px]"><SelectValue placeholder="Select a 9:16 reel video" /></SelectTrigger>
+                  <SelectContent>
+                    {reelVideos916.map((va) => (
+                      <SelectItem key={va.id} value={`video-${va.id}`}>{va.originalName}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {recForm.videoSourceId && (
+                  <div className="flex items-center gap-3 mt-2">
+                    <div className="w-12 h-[84px] rounded-[8px] bg-gradient-to-b from-[#1A2744]/20 to-[#1A2744]/5 flex items-center justify-center border border-[#E8E0D4]">
+                      <Play className="w-5 h-5 text-[#7A8599]" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-medium text-[#1A2744]">9:16 Reel Preview</p>
+                      <p className="text-[10px] text-[#7A8599]">Portrait orientation</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <div className="space-y-1.5">
                 <Label className="text-[#1A2744] text-sm font-medium">Banner Image</Label>
                 <div className="flex items-center gap-2">
@@ -741,15 +855,26 @@ export default function HomeManagement() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-[#1A2744] text-sm font-medium">Video Source</Label>
+                  <Label className="text-[#1A2744] text-sm font-medium">Video Source <span className="text-[10px] text-[#7A8599] font-normal">(9:16 Reel)</span></Label>
                   <Select value={vidForm.videoSource} onValueChange={(v) => setVidForm({ ...vidForm, videoSource: v })}>
                     <SelectTrigger className="bg-white border-[#E8E0D4] rounded-[10px]"><SelectValue placeholder="Select from library" /></SelectTrigger>
                     <SelectContent>
-                      {videoAssets.filter((va) => va.status === 'ready').map((va) => (
+                      {reelVideos916.map((va) => (
                         <SelectItem key={va.id} value={`video-${va.id}`}>{va.originalName}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
+                  {vidForm.videoSource && (
+                    <div className="flex items-center gap-3 mt-2">
+                      <div className="w-12 h-[84px] rounded-[8px] bg-gradient-to-b from-[#1A2744]/20 to-[#1A2744]/5 flex items-center justify-center border border-[#E8E0D4]">
+                        <Play className="w-5 h-5 text-[#7A8599]" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-medium text-[#1A2744]">9:16 Reel Preview</p>
+                        <p className="text-[10px] text-[#7A8599]">Portrait orientation</p>
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-[#1A2744] text-sm font-medium">Urgency Level</Label>
@@ -876,6 +1001,78 @@ export default function HomeManagement() {
           <DialogFooter>
             <Button variant="outline" onClick={() => setVidDialogOpen(false)} className="border-[#E8E0D4] rounded-[10px]">Cancel</Button>
             <Button onClick={saveVid} className="bg-[#D45B5B] hover:bg-[#B54545] text-white rounded-[10px]">Save</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* ===================== REEL SOURCE QUICK PICK - RECOMMENDATIONS ===================== */}
+      <Dialog open={recReelSourceOpen} onOpenChange={setRecReelSourceOpen}>
+        <DialogContent className="bg-[#FFF8ED] border-[#E8E0D4] rounded-2xl max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-[#1A2744] flex items-center gap-2">
+              <Film className="w-5 h-5 text-[#5E9A64]" /> Pick a 9:16 Reel
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2 max-h-[50vh] overflow-y-auto pr-1">
+            {reelVideos916.map((va) => (
+              <button
+                key={va.id}
+                type="button"
+                className="w-full flex items-center gap-3 p-3 rounded-xl border border-[#E8E0D4] hover:bg-[#F5EFE3] transition-colors text-left bg-white"
+                onClick={() => pickRecReelSource(`video-${va.id}`)}
+              >
+                <div className="w-9 h-16 rounded-[6px] bg-gradient-to-b from-[#1A2744]/20 to-[#1A2744]/5 flex items-center justify-center shrink-0 border border-[#E8E0D4]">
+                  <Play className="w-3 h-3 text-[#7A8599]" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-[#1A2744] truncate">{va.originalName}</p>
+                  <p className="text-[10px] text-[#7A8599]">{va.duration}s · {va.language} · {va.aspectRatio}</p>
+                </div>
+                <Plus className="w-4 h-4 text-[#5E9A64] shrink-0" />
+              </button>
+            ))}
+            {reelVideos916.length === 0 && (
+              <p className="text-sm text-[#7A8599] text-center py-6">No 9:16 reel videos available.</p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRecReelSourceOpen(false)} className="border-[#E8E0D4] rounded-[10px]">Cancel</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* ===================== REEL SOURCE QUICK PICK - URGENT VIDEOS ===================== */}
+      <Dialog open={vidReelSourceOpen} onOpenChange={setVidReelSourceOpen}>
+        <DialogContent className="bg-[#FFF8ED] border-[#E8E0D4] rounded-2xl max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-[#1A2744] flex items-center gap-2">
+              <Film className="w-5 h-5 text-[#D45B5B]" /> Pick a 9:16 Reel
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2 max-h-[50vh] overflow-y-auto pr-1">
+            {reelVideos916.map((va) => (
+              <button
+                key={va.id}
+                type="button"
+                className="w-full flex items-center gap-3 p-3 rounded-xl border border-[#E8E0D4] hover:bg-[#F5EFE3] transition-colors text-left bg-white"
+                onClick={() => pickVidReelSource(`video-${va.id}`)}
+              >
+                <div className="w-9 h-16 rounded-[6px] bg-gradient-to-b from-[#1A2744]/20 to-[#1A2744]/5 flex items-center justify-center shrink-0 border border-[#E8E0D4]">
+                  <Play className="w-3 h-3 text-[#7A8599]" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-[#1A2744] truncate">{va.originalName}</p>
+                  <p className="text-[10px] text-[#7A8599]">{va.duration}s · {va.language} · {va.aspectRatio}</p>
+                </div>
+                <Plus className="w-4 h-4 text-[#D45B5B] shrink-0" />
+              </button>
+            ))}
+            {reelVideos916.length === 0 && (
+              <p className="text-sm text-[#7A8599] text-center py-6">No 9:16 reel videos available.</p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setVidReelSourceOpen(false)} className="border-[#E8E0D4] rounded-[10px]">Cancel</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

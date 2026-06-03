@@ -419,8 +419,8 @@ export default function Notifications() {
                         <td className="py-3 px-3 text-[#7A8599] text-xs max-w-[160px] truncate" title={b.message}>
                           {b.message}
                         </td>
-                        <td className="py-3 px-3 text-[#7A8599] text-xs max-w-[120px] truncate" title={getSegmentSummary(b)}>
-                          {getSegmentSummary(b)}
+                        <td className="py-3 px-3 text-[#7A8599] text-xs max-w-[120px] truncate" title={getSegmentSummary(b.targetSegment)}>
+                          {getSegmentSummary(b.targetSegment)}
                         </td>
                         <td className="py-3 px-3 text-[#7A8599] text-xs whitespace-nowrap">
                           {b.scheduledAt || '—'}

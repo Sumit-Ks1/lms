@@ -27,6 +27,7 @@ import {
   Archive,
   FileVideo,
   ChevronDown,
+  Film,
 } from 'lucide-react';
 import { videoAssets, type VideoAsset } from './data';
 
@@ -54,6 +55,7 @@ export default function VideoLibrary() {
   const [data, setData] = useState<VideoAsset[]>(videoAssets);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [ratioFilter, setRatioFilter] = useState('All');
   const [sortBy, setSortBy] = useState('Recent');
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
@@ -82,7 +84,8 @@ export default function VideoLibrary() {
         v.originalName.toLowerCase().includes(search.toLowerCase()) ||
         v.tags.some((t) => t.toLowerCase().includes(search.toLowerCase()));
       const matchStatus = statusFilter === 'All' || v.status === statusFilter.toLowerCase();
-      return matchSearch && matchStatus;
+      const matchRatio = ratioFilter === 'All' || v.aspectRatio === ratioFilter;
+      return matchSearch && matchStatus && matchRatio;
     })
     .sort((a, b) => {
       switch (sortBy) {
@@ -163,6 +166,7 @@ export default function VideoLibrary() {
       cdnUrl: `https://cdn.sleepwell.com/videos/${uploadFileName}`,
       duration: Math.floor(Math.random() * 600) + 60,
       resolution: '1920x1080',
+      aspectRatio: '16:9' as const,
       codec: 'H.264',
       fileSizeMb: Math.floor(Math.random() * 150) + 20,
       thumbnailUrl: '',
@@ -175,6 +179,7 @@ export default function VideoLibrary() {
       fps: 30,
       audioChannels: 2,
       uploadedBy: 'Super Admin',
+      source: 'upload' as const,
     };
     setData((prev) => [...prev, newVideo]);
     setUploadDialogOpen(false);
@@ -241,6 +246,7 @@ export default function VideoLibrary() {
     { label: 'Ready', value: stats.ready, icon: CheckCircle2, color: 'text-[#5E9A64]', bg: 'bg-[#E6F2E8]' },
     { label: 'Processing', value: stats.processing, icon: Clock, color: 'text-[#C49A2A]', bg: 'bg-[#FFF6DC]' },
     { label: 'Error', value: stats.error, icon: AlertCircle, color: 'text-[#D45B5B]', bg: 'bg-[#FDE8E8]' },
+    { label: '9:16 Reels', value: data.filter(v => v.aspectRatio === '9:16').length, icon: Film, color: 'text-[#8B5FBF]', bg: 'bg-[#F0E6F8]' },
   ];
 
   return (
@@ -262,7 +268,7 @@ export default function VideoLibrary() {
       </div>
 
       {/* Stats Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         {statCards.map((s) => (
           <Card key={s.label} className="bg-[#FFF8ED] border-[#E8E0D4] rounded-2xl shadow-sm">
             <CardContent className="p-4 flex items-center gap-3">
@@ -301,6 +307,16 @@ export default function VideoLibrary() {
                 <SelectItem value="processing">Processing</SelectItem>
                 <SelectItem value="uploading">Uploading</SelectItem>
                 <SelectItem value="error">Error</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={ratioFilter} onValueChange={setRatioFilter}>
+              <SelectTrigger className="w-full sm:w-44 h-9 bg-white border-[#E8E0D4] rounded-[10px] text-sm">
+                <SelectValue placeholder="Aspect Ratio" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="All">All Ratios</SelectItem>
+                <SelectItem value="16:9">16:9 (Landscape)</SelectItem>
+                <SelectItem value="9:16">9:16 (Portrait)</SelectItem>
               </SelectContent>
             </Select>
             <Select value={sortBy} onValueChange={setSortBy}>
@@ -378,6 +394,8 @@ export default function VideoLibrary() {
                   <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Title / Tags</th>
                   <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Duration</th>
                   <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Resolution</th>
+                  <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Aspect Ratio</th>
+                  <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Source</th>
                   <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Size</th>
                   <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Language</th>
                   <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Status</th>
@@ -401,8 +419,12 @@ export default function VideoLibrary() {
                       />
                     </td>
                     <td className="py-3 px-3">
-                      <div className="w-14 h-10 rounded-[8px] bg-[#F5EFE3] flex items-center justify-center shrink-0">
-                        <Play className="w-4 h-4 text-[#7A8599]" />
+                      <div
+                        className={`rounded-[8px] bg-[#F5EFE3] flex items-center justify-center shrink-0 ${
+                          video.aspectRatio === '9:16' ? 'w-7 h-12' : 'w-14 h-8'
+                        }`}
+                      >
+                        <Play className="w-3 h-3 text-[#7A8599]" />
                       </div>
                     </td>
                     <td className="py-3 px-3">
@@ -429,6 +451,22 @@ export default function VideoLibrary() {
                     </td>
                     <td className="py-3 px-3 text-[#7A8599]">{formatDuration(video.duration)}</td>
                     <td className="py-3 px-3 text-[#7A8599]">{video.resolution || '—'}</td>
+                    <td className="py-3 px-3">
+                      {video.aspectRatio === '16:9' ? (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E1EFF6] text-[#6BA5C4]">16:9</span>
+                      ) : (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F0E6F8] text-[#8B5FBF]">9:16</span>
+                      )}
+                    </td>
+                    <td className="py-3 px-3">
+                      {video.source === 'upload' ? (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E6F2E8] text-[#5E9A64]">Upload</span>
+                      ) : video.source === 'library' ? (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E1EFF6] text-[#6BA5C4]">Library</span>
+                      ) : (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFF6DC] text-[#C49A2A]">UGC</span>
+                      )}
+                    </td>
                     <td className="py-3 px-3 text-[#7A8599]">{formatFileSize(video.fileSizeMb)}</td>
                     <td className="py-3 px-3 text-[#7A8599]">{video.language || '—'}</td>
                     <td className="py-3 px-3">
@@ -494,7 +532,7 @@ export default function VideoLibrary() {
                 ))}
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan={11} className="py-12 text-center text-[#7A8599]">
+                    <td colSpan={13} className="py-12 text-center text-[#7A8599]">
                       <Video className="w-10 h-10 mx-auto mb-2 text-[#E8E0D4]" />
                       <p>No videos found.</p>
                     </td>
@@ -597,9 +635,15 @@ export default function VideoLibrary() {
           {detailVideo && (
             <div className="space-y-4 py-2">
               {/* Thumbnail Preview */}
-              <div className="w-full h-40 rounded-xl bg-[#F5EFE3] flex items-center justify-center">
-                <Play className="w-10 h-10 text-[#7A8599]" />
-              </div>
+              {detailVideo.aspectRatio === '9:16' ? (
+                <div className="h-56 w-32 mx-auto rounded-xl bg-[#F5EFE3] flex items-center justify-center">
+                  <Play className="w-10 h-10 text-[#7A8599]" />
+                </div>
+              ) : (
+                <div className="h-40 w-full rounded-xl bg-[#F5EFE3] flex items-center justify-center">
+                  <Play className="w-10 h-10 text-[#7A8599]" />
+                </div>
+              )}
 
               {/* Metadata Grid */}
               <div className="grid grid-cols-2 gap-3">
@@ -630,6 +674,24 @@ export default function VideoLibrary() {
                 <div>
                   <p className="text-[10px] text-[#7A8599] uppercase tracking-wide">Resolution</p>
                   <p className="text-sm text-[#1A2744]">{detailVideo.resolution || '—'}</p>
+                </div>
+                <div>
+                  <p className="text-[10px] text-[#7A8599] uppercase tracking-wide">Aspect Ratio</p>
+                  {detailVideo.aspectRatio === '16:9' ? (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E1EFF6] text-[#6BA5C4]">16:9</span>
+                  ) : (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F0E6F8] text-[#8B5FBF]">9:16</span>
+                  )}
+                </div>
+                <div>
+                  <p className="text-[10px] text-[#7A8599] uppercase tracking-wide">Source</p>
+                  {detailVideo.source === 'upload' ? (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E6F2E8] text-[#5E9A64]">Upload</span>
+                  ) : detailVideo.source === 'library' ? (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E1EFF6] text-[#6BA5C4]">Library</span>
+                  ) : (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFF6DC] text-[#C49A2A]">UGC</span>
+                  )}
                 </div>
                 <div>
                   <p className="text-[10px] text-[#7A8599] uppercase tracking-wide">Codec</p>

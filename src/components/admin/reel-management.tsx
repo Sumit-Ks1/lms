@@ -125,7 +125,7 @@ export default function ReelManagement() {
   });
 
   const statuses = ['All', 'Draft', 'Pending', 'Approved', 'Published', 'Scheduled', 'Archived'];
-  const readyVideos = videoAssets.filter((v) => v.status === 'ready');
+  const readyVideos = videoAssets.filter((v) => v.status === 'ready' && v.aspectRatio === '9:16');
 
   const stats = {
     total: data.length,
@@ -281,12 +281,14 @@ export default function ReelManagement() {
     setForm({ ...form, [field]: newArr });
   };
 
+  const nineBySixteenCount = readyVideos.length;
+
   const statCards = [
-    { label: 'Total Reels', value: stats.total, icon: Film, color: 'text-[#1A2744]', bg: 'bg-[#F5EFE3]' },
+    { label: '9:16 Reels', value: stats.total, icon: Film, color: 'text-[#1A2744]', bg: 'bg-[#F5EFE3]' },
     { label: 'Published', value: stats.published, icon: CheckCircle2, color: 'text-[#5E9A64]', bg: 'bg-[#E6F2E8]' },
     { label: 'Pending Review', value: stats.pending, icon: Clock, color: 'text-[#C49A2A]', bg: 'bg-[#FFF6DC]' },
     { label: 'Scheduled', value: stats.scheduled, icon: Calendar, color: 'text-[#6BA5C4]', bg: 'bg-[#E1EFF6]' },
-    { label: 'Draft', value: stats.draft, icon: Edit2, color: 'text-[#7A8599]', bg: 'bg-[#F5EFE3]' },
+    { label: '9:16 Videos Ready', value: nineBySixteenCount, icon: Play, color: 'text-[#8B5FBF]', bg: 'bg-[#F0E6F8]' },
   ];
 
   return (
@@ -296,7 +298,7 @@ export default function ReelManagement() {
         <div>
           <h2 className="text-2xl font-bold text-[#1A2744]">Reel Management</h2>
           <p className="text-sm text-[#7A8599] mt-1">
-            Manage short-form video content lifecycle from creation to publishing.
+            Manage 9:16 vertical reel content. Only portrait (9:16) videos are supported for reels.
           </p>
         </div>
         <Button
@@ -498,8 +500,11 @@ export default function ReelManagement() {
                       />
                     </td>
                     <td className="py-3 px-3">
-                      <div className="w-14 h-10 rounded-[8px] bg-[#F5EFE3] flex items-center justify-center shrink-0">
-                        <Play className="w-4 h-4 text-[#7A8599]" />
+                      <div className="flex flex-col items-center gap-1">
+                        <div className="w-9 h-16 rounded-[6px] bg-gradient-to-b from-[#1A2744]/20 to-[#1A2744]/5 flex items-center justify-center shrink-0 border border-[#E8E0D4]">
+                          <Play className="w-3 h-3 text-[#7A8599]" />
+                        </div>
+                        <span className="inline-flex items-center px-1.5 py-0.5 bg-[#F0E6F8] text-[#8B5FBF] text-[9px] font-semibold rounded-full">9:16</span>
                       </div>
                     </td>
                     <td className="py-3 px-3">
@@ -730,7 +735,7 @@ export default function ReelManagement() {
               <Label className="text-[#1A2744] text-sm font-medium">Video Source</Label>
               <Select value={form.videoId} onValueChange={(v) => setForm({ ...form, videoId: v })}>
                 <SelectTrigger className="bg-white border-[#E8E0D4] rounded-[10px]">
-                  <SelectValue placeholder="Select a video or upload new" />
+                  <SelectValue placeholder="Select a 9:16 portrait video" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="upload-new">Upload New Video</SelectItem>
@@ -741,7 +746,21 @@ export default function ReelManagement() {
                   ))}
                 </SelectContent>
               </Select>
+              <p className="text-[10px] text-[#7A8599] mt-1">Only 9:16 portrait videos are available for reels</p>
             </div>
+
+            {form.videoId && form.videoId !== 'upload-new' && (
+              <div className="flex items-center gap-3">
+                <div className="w-14 h-24 rounded-[8px] bg-gradient-to-b from-[#1A2744]/20 to-[#1A2744]/5 flex items-center justify-center border border-[#E8E0D4]">
+                  <Play className="w-5 h-5 text-[#7A8599]" />
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-[#1A2744]">9:16 Reel Preview</p>
+                  <p className="text-[10px] text-[#7A8599]">Portrait · 1080x1920</p>
+                  <span className="inline-flex items-center px-1.5 py-0.5 bg-[#F0E6F8] text-[#8B5FBF] text-[9px] font-semibold rounded-full">9:16</span>
+                </div>
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
