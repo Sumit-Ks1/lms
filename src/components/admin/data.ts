@@ -517,13 +517,59 @@ export type BroadcastNotification = {
   sentAt: string;
   recipientCount: number;
   deliveryRate: number;
+  deliveryType: ("In-App" | "Push")[];
+  destination: string;
 };
 
 export const broadcastNotifications: BroadcastNotification[] = [
-  { id: 1, title: "Weekend XP Bonus!", message: "Double XP on all modules this weekend! Don't miss out.", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: languageOptions, experienceLevel: [...experienceOptions] }, scheduledAt: "2026-06-06 09:00", status: "Scheduled", sentAt: "", recipientCount: 0, deliveryRate: 0 },
-  { id: 2, title: "New Product Launch", message: "Sleepwell Regal is here! Learn about it in the new module.", targetSegment: { regions: ["North", "West"], tiers: ["Gold", "Silver"], roles: ["Sales Rep", "Dealer"], languages: ["Hindi", "English"], experienceLevel: [...experienceOptions] }, scheduledAt: "2026-06-10 10:00", status: "Scheduled", sentAt: "", recipientCount: 0, deliveryRate: 0 },
-  { id: 3, title: "Monthly Leaderboard Update", message: "May leaderboard is finalized! Check your ranking now.", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: languageOptions, experienceLevel: [...experienceOptions] }, scheduledAt: "", status: "Sent", sentAt: "2026-06-01 08:00", recipientCount: 2847, deliveryRate: 94.2 },
-  { id: 4, title: "Maintenance Notice", message: "App maintenance scheduled for June 8, 2-4 AM IST.", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: languageOptions, experienceLevel: [...experienceOptions] }, scheduledAt: "", status: "Sent", sentAt: "2026-05-30 18:00", recipientCount: 2847, deliveryRate: 96.1 },
+  { id: 1, title: "Weekend XP Bonus!", message: "Double XP on all modules this weekend! Don't miss out.", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: languageOptions, experienceLevel: [...experienceOptions] }, scheduledAt: "2026-06-06 09:00", status: "Scheduled", sentAt: "", recipientCount: 0, deliveryRate: 0, deliveryType: ["In-App", "Push"], destination: "Home Banner" },
+  { id: 2, title: "New Product Launch", message: "Sleepwell Regal is here! Learn about it in the new module.", targetSegment: { regions: ["North", "West"], tiers: ["Gold", "Silver"], roles: ["Sales Rep", "Dealer"], languages: ["Hindi", "English"], experienceLevel: [...experienceOptions] }, scheduledAt: "2026-06-10 10:00", status: "Scheduled", sentAt: "", recipientCount: 0, deliveryRate: 0, deliveryType: ["In-App", "Push"], destination: "Learning Module - Sleepwell Regal" },
+  { id: 3, title: "Monthly Leaderboard Update", message: "May leaderboard is finalized! Check your ranking now.", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: languageOptions, experienceLevel: [...experienceOptions] }, scheduledAt: "", status: "Sent", sentAt: "2026-06-01 08:00", recipientCount: 2847, deliveryRate: 94.2, deliveryType: ["In-App", "Push"], destination: "Leaderboard Page" },
+  { id: 4, title: "Maintenance Notice", message: "App maintenance scheduled for June 8, 2-4 AM IST.", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: languageOptions, experienceLevel: [...experienceOptions] }, scheduledAt: "", status: "Sent", sentAt: "2026-05-30 18:00", recipientCount: 2847, deliveryRate: 96.1, deliveryType: ["Push"], destination: "App-wide Alert" },
+];
+
+// ---------- Notification History ----------
+export type NotificationHistoryItem = {
+  id: number;
+  title: string;
+  message: string;
+  type: "Template" | "Broadcast";
+  channel: "Push" | "In-App" | "Both";
+  destination: string;
+  targetSegment: TargetSegment;
+  sentAt: string;
+  recipientCount: number;
+  deliveryRate: number;
+  openRate: number;
+  status: "Delivered" | "Partial" | "Failed";
+};
+
+export const notificationHistory: NotificationHistoryItem[] = [
+  { id: 1, title: "Monthly Leaderboard Update", message: "May leaderboard is finalized! Check your ranking now.", type: "Broadcast", channel: "Both", destination: "Leaderboard Page", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: languageOptions, experienceLevel: [...experienceOptions] }, sentAt: "2026-06-01 08:00", recipientCount: 2847, deliveryRate: 94.2, openRate: 68.5, status: "Delivered" },
+  { id: 2, title: "Maintenance Notice", message: "App maintenance scheduled for June 8, 2-4 AM IST.", type: "Broadcast", channel: "Push", destination: "App-wide Alert", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: languageOptions, experienceLevel: [...experienceOptions] }, sentAt: "2026-05-30 18:00", recipientCount: 2847, deliveryRate: 96.1, openRate: 42.3, status: "Delivered" },
+  { id: 3, title: "New Module Published", message: "New learning module: Mattress Fundamentals 101 is now available! Earn 50 XP.", type: "Template", channel: "Both", destination: "Learning Module - Mattress Fundamentals 101", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: ["Hindi", "English"], experienceLevel: [...experienceOptions] }, sentAt: "2026-05-15 09:00", recipientCount: 2100, deliveryRate: 91.8, openRate: 72.1, status: "Delivered" },
+  { id: 4, title: "UGC Approved", message: "Your reel was approved! +200 XP earned. Keep creating!", type: "Template", channel: "Both", destination: "UGC Gallery - My Submissions", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: languageOptions, experienceLevel: [...experienceOptions] }, sentAt: "2026-05-28 14:30", recipientCount: 12, deliveryRate: 100, openRate: 91.7, status: "Delivered" },
+  { id: 5, title: "Urgent Video", message: "Important: Product Recall: DreamLite Supreme. Please watch immediately.", type: "Template", channel: "Push", destination: "Urgent Video Section", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: languageOptions, experienceLevel: [...experienceOptions] }, sentAt: "2026-06-02 06:00", recipientCount: 2847, deliveryRate: 88.4, openRate: 54.2, status: "Partial" },
+  { id: 6, title: "XP Milestone", message: "Congratulations Rahul! You've reached 1500 XP!", type: "Template", channel: "Push", destination: "Profile - XP Dashboard", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: languageOptions, experienceLevel: [...experienceOptions] }, sentAt: "2026-05-25 11:00", recipientCount: 1, deliveryRate: 100, openRate: 0, status: "Failed" },
+  { id: 7, title: "Assessment Deadline", message: "Reminder: Ortho Pro Assessment quiz closes in 3 days.", type: "Template", channel: "Push", destination: "Assessment - Ortho Pro Assessment", targetSegment: { regions: ["All India"], tiers: ["Gold", "Silver"], roles: ["Sales Rep", "Dealer"], languages: ["Hindi", "English"], experienceLevel: [...experienceOptions] }, sentAt: "2026-05-27 09:00", recipientCount: 845, deliveryRate: 92.3, openRate: 61.8, status: "Delivered" },
+  { id: 8, title: "Level Up", message: "You've leveled up to Gold Champion! Amazing work, Priya!", type: "Template", channel: "Both", destination: "Profile - Level Badge", targetSegment: { regions: ["All India"], tiers: ["All"], roles: roleOptions, languages: languageOptions, experienceLevel: [...experienceOptions] }, sentAt: "2026-05-22 16:00", recipientCount: 3, deliveryRate: 100, openRate: 100, status: "Delivered" },
+];
+
+// Notification destination options
+export const notificationDestinationOptions = [
+  "Home Banner",
+  "App-wide Alert",
+  "Leaderboard Page",
+  "Profile - XP Dashboard",
+  "Profile - Level Badge",
+  "UGC Gallery - My Submissions",
+  "Urgent Video Section",
+  "Learning Module",
+  "Assessment Page",
+  "Product Catalog Page",
+  "Reels Feed",
+  "Notification Center",
+  "Custom Deep Link",
 ];
 
 // ---------- Analytics ----------

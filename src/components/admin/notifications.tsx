@@ -38,12 +38,23 @@ import {
   Users,
   CheckCircle2,
   Clock,
+  History,
+  AlertTriangle,
+  XCircle,
+  Search,
+  MapPin,
+  Navigation,
+  Eye,
+  TrendingUp,
 } from 'lucide-react';
 import {
   notificationTemplates,
   type NotificationTemplate,
   broadcastNotifications,
   type BroadcastNotification,
+  notificationHistory,
+  type NotificationHistoryItem,
+  notificationDestinationOptions,
   regionOptions,
   tierOptions,
   roleOptions,
@@ -97,7 +108,15 @@ export default function Notifications() {
     scheduledAt: '',
     sendNow: false,
     status: 'Draft' as 'Draft' | 'Scheduled' | 'Sent',
+    deliveryType: ['In-App', 'Push'] as ('In-App' | 'Push')[],
+    destination: '',
   });
+
+  // History state
+  const [historyData] = useState<NotificationHistoryItem[]>(notificationHistory);
+  const [historySearch, setHistorySearch] = useState('');
+  const [historyTypeFilter, setHistoryTypeFilter] = useState('All');
+  const [historyStatusFilter, setHistoryStatusFilter] = useState('All');
 
   // Template handlers
   const openNewTemplate = () => {
@@ -171,6 +190,8 @@ export default function Notifications() {
       scheduledAt: '',
       sendNow: false,
       status: 'Draft',
+      deliveryType: ['In-App', 'Push'],
+      destination: '',
     });
     setBroadcastDialogOpen(true);
   };
@@ -186,13 +207,28 @@ export default function Notifications() {
       scheduledAt: b.scheduledAt,
       sendNow: false,
       status: b.status,
+      deliveryType: [...b.deliveryType],
+      destination: b.destination,
     });
     setBroadcastDialogOpen(true);
+  };
+
+  const toggleDeliveryType = (type: 'In-App' | 'Push') => {
+    setBroadcastForm(prev => ({
+      ...prev,
+      deliveryType: prev.deliveryType.includes(type)
+        ? prev.deliveryType.filter(t => t !== type)
+        : [...prev.deliveryType, type],
+    }));
   };
 
   const saveBroadcast = () => {
     if (!broadcastForm.title || !broadcastForm.message) {
       toast({ title: 'Validation Error', description: 'Title and message are required.' });
+      return;
+    }
+    if (broadcastForm.deliveryType.length === 0) {
+      toast({ title: 'Validation Error', description: 'Select at least one delivery type (In-App or Push).' });
       return;
     }
     const segment = {
@@ -216,6 +252,8 @@ export default function Notifications() {
               sentAt: broadcastForm.sendNow ? new Date().toISOString().slice(0, 16) : b.sentAt,
               recipientCount: broadcastForm.sendNow ? 2847 : b.recipientCount,
               deliveryRate: broadcastForm.sendNow ? 0 : b.deliveryRate,
+              deliveryType: [...broadcastForm.deliveryType],
+              destination: broadcastForm.destination,
             }
           : b
       ));
@@ -231,6 +269,8 @@ export default function Notifications() {
         sentAt: broadcastForm.sendNow ? new Date().toISOString().slice(0, 16) : '',
         recipientCount: broadcastForm.sendNow ? 2847 : 0,
         deliveryRate: broadcastForm.sendNow ? 0 : 0,
+        deliveryType: [...broadcastForm.deliveryType],
+        destination: broadcastForm.destination,
       };
       setBroadcasts([...broadcasts, newBroadcast]);
       toast({ title: 'Broadcast Created', description: `"${broadcastForm.title}" has been created.` });
@@ -258,6 +298,19 @@ export default function Notifications() {
     return <Badge className="bg-[#F5EFE3] text-[#C49A2A] text-[10px] rounded-full"><Smartphone className="w-3 h-3 mr-0.5" /><Monitor className="w-3 h-3 mr-1" />Both</Badge>;
   };
 
+  const getDeliveryTypeBadges = (deliveryType: ('In-App' | 'Push')[]) => {
+    if (deliveryType.length === 2) {
+      return <Badge className="bg-[#F5EFE3] text-[#C49A2A] text-[10px] rounded-full"><Monitor className="w-3 h-3 mr-0.5" /><Smartphone className="w-3 h-3 mr-1" />Both</Badge>;
+    }
+    if (deliveryType.includes('In-App')) {
+      return <Badge className="bg-[#E6F2E8] text-[#5E9A64] text-[10px] rounded-full"><Monitor className="w-3 h-3 mr-1" />In-App</Badge>;
+    }
+    if (deliveryType.includes('Push')) {
+      return <Badge className="bg-[#E1EFF6] text-[#6BA5C4] text-[10px] rounded-full"><Smartphone className="w-3 h-3 mr-1" />Push</Badge>;
+    }
+    return <Badge className="bg-[#E8E0D4] text-[#7A8599] text-[10px] rounded-full">None</Badge>;
+  };
+
   const getBroadcastStatusBadge = (status: string) => {
     switch (status) {
       case 'Draft': return <Badge className="bg-[#F5EFE3] text-[#7A8599] text-[10px] rounded-full">{status}</Badge>;
@@ -267,11 +320,45 @@ export default function Notifications() {
     }
   };
 
+  const getHistoryStatusBadge = (status: string) => {
+    switch (status) {
+      case 'Delivered': return <Badge className="bg-[#E6F2E8] text-[#5E9A64] text-[10px] rounded-full"><CheckCircle2 className="w-3 h-3 mr-1" />Delivered</Badge>;
+      case 'Partial': return <Badge className="bg-[#FFF6DC] text-[#C49A2A] text-[10px] rounded-full"><AlertTriangle className="w-3 h-3 mr-1" />Partial</Badge>;
+      case 'Failed': return <Badge className="bg-[#FDE8E8] text-[#D45B5B] text-[10px] rounded-full"><XCircle className="w-3 h-3 mr-1" />Failed</Badge>;
+      default: return <Badge className="bg-[#F5EFE3] text-[#7A8599] text-[10px] rounded-full">{status}</Badge>;
+    }
+  };
+
+  const getHistoryChannelBadge = (channel: string) => {
+    if (channel === 'Push') return <Badge className="bg-[#E1EFF6] text-[#6BA5C4] text-[10px] rounded-full"><Smartphone className="w-3 h-3 mr-1" />Push</Badge>;
+    if (channel === 'In-App') return <Badge className="bg-[#E6F2E8] text-[#5E9A64] text-[10px] rounded-full"><Monitor className="w-3 h-3 mr-1" />In-App</Badge>;
+    return <Badge className="bg-[#F5EFE3] text-[#C49A2A] text-[10px] rounded-full"><Smartphone className="w-3 h-3 mr-0.5" /><Monitor className="w-3 h-3 mr-1" />Both</Badge>;
+  };
+
+  // History filtering
+  const filteredHistory = historyData.filter((h) => {
+    const matchSearch = h.title.toLowerCase().includes(historySearch.toLowerCase()) || h.message.toLowerCase().includes(historySearch.toLowerCase());
+    const matchType = historyTypeFilter === 'All' || h.type === historyTypeFilter;
+    const matchStatus = historyStatusFilter === 'All' || h.status === historyStatusFilter;
+    return matchSearch && matchType && matchStatus;
+  });
+
+  // History stats
+  const historyStats = {
+    total: historyData.length,
+    delivered: historyData.filter(h => h.status === 'Delivered').length,
+    partial: historyData.filter(h => h.status === 'Partial').length,
+    failed: historyData.filter(h => h.status === 'Failed').length,
+    avgDeliveryRate: historyData.length > 0 ? Math.round(historyData.reduce((acc, h) => acc + h.deliveryRate, 0) / historyData.length * 10) / 10 : 0,
+    avgOpenRate: historyData.length > 0 ? Math.round(historyData.reduce((acc, h) => acc + h.openRate, 0) / historyData.length * 10) / 10 : 0,
+    totalRecipients: historyData.reduce((acc, h) => acc + h.recipientCount, 0),
+  };
+
   return (
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-[#1A2744]">Notifications</h2>
-        <p className="text-sm text-[#7A8599] mt-1">Manage notification templates and broadcast messages.</p>
+        <p className="text-sm text-[#7A8599] mt-1">Manage notification templates, broadcast messages, and view delivery history.</p>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -281,6 +368,9 @@ export default function Notifications() {
           </TabsTrigger>
           <TabsTrigger value="broadcast" className="data-[state=active]:bg-[#6BA5C4] data-[state=active]:text-white rounded-[8px]">
             <Send className="w-4 h-4 mr-1.5" /> Broadcast
+          </TabsTrigger>
+          <TabsTrigger value="history" className="data-[state=active]:bg-[#8B5FBF] data-[state=active]:text-white rounded-[8px]">
+            <History className="w-4 h-4 mr-1.5" /> History
           </TabsTrigger>
         </TabsList>
 
@@ -404,6 +494,8 @@ export default function Notifications() {
                       <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Title</th>
                       <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Message</th>
                       <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Target Segment</th>
+                      <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Delivery Type</th>
+                      <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Destination</th>
                       <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Scheduled At</th>
                       <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Status</th>
                       <th className="text-left py-3 px-3 text-[#7A8599] font-medium text-xs">Sent At</th>
@@ -421,6 +513,17 @@ export default function Notifications() {
                         </td>
                         <td className="py-3 px-3 text-[#7A8599] text-xs max-w-[120px] truncate" title={getSegmentSummary(b.targetSegment)}>
                           {getSegmentSummary(b.targetSegment)}
+                        </td>
+                        <td className="py-3 px-3">{getDeliveryTypeBadges(b.deliveryType)}</td>
+                        <td className="py-3 px-3">
+                          {b.destination ? (
+                            <div className="flex items-center gap-1 text-xs">
+                              <Navigation className="w-3 h-3 text-[#8B5FBF] shrink-0" />
+                              <span className="text-[#1A2744] font-medium max-w-[130px] truncate" title={b.destination}>{b.destination}</span>
+                            </div>
+                          ) : (
+                            <span className="text-[#7A8599] text-xs">—</span>
+                          )}
                         </td>
                         <td className="py-3 px-3 text-[#7A8599] text-xs whitespace-nowrap">
                           {b.scheduledAt || '—'}
@@ -457,7 +560,7 @@ export default function Notifications() {
                       </tr>
                     ))}
                     {broadcasts.length === 0 && (
-                      <tr><td colSpan={9} className="py-8 text-center text-[#7A8599] text-sm">No broadcasts found.</td></tr>
+                      <tr><td colSpan={11} className="py-8 text-center text-[#7A8599] text-sm">No broadcasts found.</td></tr>
                     )}
                   </tbody>
                 </table>
@@ -483,6 +586,17 @@ export default function Notifications() {
                         <div className="flex items-center justify-between">
                           <span className="text-xs text-[#7A8599]">Sent At</span>
                           <span className="text-xs font-medium text-[#1A2744]">{b.sentAt}</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs text-[#7A8599]">Delivery Type</span>
+                          <span className="text-xs">{getDeliveryTypeBadges(b.deliveryType)}</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs text-[#7A8599]">Destination</span>
+                          <span className="text-xs font-medium text-[#8B5FBF] flex items-center gap-0.5">
+                            <Navigation className="w-3 h-3" />
+                            {b.destination || '—'}
+                          </span>
                         </div>
                         <div className="flex items-center justify-between">
                           <span className="text-xs text-[#7A8599]">Recipients</span>
@@ -514,6 +628,151 @@ export default function Notifications() {
               </CardContent>
             </Card>
           )}
+        </TabsContent>
+
+        {/* ==================== HISTORY TAB ==================== */}
+        <TabsContent value="history" className="mt-4 space-y-4">
+          {/* History Stats */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+            {[
+              { label: 'Total Sent', value: historyStats.total, color: '#1A2744', icon: History },
+              { label: 'Delivered', value: historyStats.delivered, color: '#5E9A64', icon: CheckCircle2 },
+              { label: 'Partial', value: historyStats.partial, color: '#C49A2A', icon: AlertTriangle },
+              { label: 'Failed', value: historyStats.failed, color: '#D45B5B', icon: XCircle },
+              { label: 'Avg Delivery', value: `${historyStats.avgDeliveryRate}%`, color: '#6BA5C4', icon: TrendingUp },
+              { label: 'Avg Open Rate', value: `${historyStats.avgOpenRate}%`, color: '#8B5FBF', icon: Eye },
+              { label: 'Total Recipients', value: historyStats.totalRecipients.toLocaleString(), color: '#1A2744', icon: Users },
+            ].map((stat) => (
+              <Card key={stat.label} className="bg-[#FFF8ED] border-[#E8E0D4] rounded-2xl shadow-sm">
+                <CardContent className="p-3 text-center">
+                  <stat.icon className="w-4 h-4 mx-auto mb-1" style={{ color: stat.color }} />
+                  <p className="text-lg font-bold" style={{ color: stat.color }}>{stat.value}</p>
+                  <p className="text-[9px] text-[#7A8599]">{stat.label}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {/* History Filters */}
+          <Card className="bg-[#FFF8ED] border-[#E8E0D4] rounded-2xl shadow-sm">
+            <CardContent className="p-4">
+              <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+                <div className="relative flex-1 w-full sm:max-w-xs">
+                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#7A8599]" />
+                  <Input
+                    placeholder="Search history..."
+                    value={historySearch}
+                    onChange={(e) => setHistorySearch(e.target.value)}
+                    className="pl-8 h-9 bg-white border-[#E8E0D4] rounded-[10px] text-sm w-full"
+                  />
+                </div>
+                <Select value={historyTypeFilter} onValueChange={setHistoryTypeFilter}>
+                  <SelectTrigger className="w-full sm:w-36 h-9 bg-white border-[#E8E0D4] rounded-[10px] text-sm">
+                    <SelectValue placeholder="Type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="All">All Types</SelectItem>
+                    <SelectItem value="Template">Template</SelectItem>
+                    <SelectItem value="Broadcast">Broadcast</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Select value={historyStatusFilter} onValueChange={setHistoryStatusFilter}>
+                  <SelectTrigger className="w-full sm:w-36 h-9 bg-white border-[#E8E0D4] rounded-[10px] text-sm">
+                    <SelectValue placeholder="Status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="All">All Status</SelectItem>
+                    <SelectItem value="Delivered">Delivered</SelectItem>
+                    <SelectItem value="Partial">Partial</SelectItem>
+                    <SelectItem value="Failed">Failed</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* History Table */}
+          <Card className="bg-[#FFF8ED] border-[#E8E0D4] rounded-2xl shadow-sm">
+            <CardHeader className="pb-2">
+              <div className="flex items-center gap-2">
+                <History className="w-5 h-5 text-[#8B5FBF]" />
+                <CardTitle className="text-base font-semibold text-[#1A2744]">Notification History</CardTitle>
+              </div>
+              <p className="text-xs text-[#7A8599]">Complete log of all notifications sent — both template-triggered and broadcast messages.</p>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-[#E8E0D4]">
+                      <th className="text-left py-3 px-4 text-[#7A8599] font-medium text-xs">Title</th>
+                      <th className="text-left py-3 px-4 text-[#7A8599] font-medium text-xs">Type</th>
+                      <th className="text-left py-3 px-4 text-[#7A8599] font-medium text-xs">Channel</th>
+                      <th className="text-left py-3 px-4 text-[#7A8599] font-medium text-xs">Destination</th>
+                      <th className="text-left py-3 px-4 text-[#7A8599] font-medium text-xs">Sent At</th>
+                      <th className="text-left py-3 px-4 text-[#7A8599] font-medium text-xs">Recipients</th>
+                      <th className="text-left py-3 px-4 text-[#7A8599] font-medium text-xs">Delivery Rate</th>
+                      <th className="text-left py-3 px-4 text-[#7A8599] font-medium text-xs">Open Rate</th>
+                      <th className="text-left py-3 px-4 text-[#7A8599] font-medium text-xs">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredHistory.map((h) => (
+                      <tr key={h.id} className="border-b border-[#E8E0D4]/50 hover:bg-[#F5EFE3]/50 transition-colors">
+                        <td className="py-3 px-4">
+                          <div>
+                            <p className="font-medium text-[#1A2744] text-xs">{h.title}</p>
+                            <p className="text-[10px] text-[#7A8599] max-w-[200px] truncate" title={h.message}>{h.message}</p>
+                          </div>
+                        </td>
+                        <td className="py-3 px-4">
+                          <Badge className={`text-[10px] rounded-full ${h.type === 'Broadcast' ? 'bg-[#E1EFF6] text-[#6BA5C4]' : 'bg-[#F0E6F8] text-[#8B5FBF]'}`}>
+                            {h.type === 'Broadcast' ? <Send className="w-3 h-3 mr-1" /> : <Mail className="w-3 h-3 mr-1" />}
+                            {h.type}
+                          </Badge>
+                        </td>
+                        <td className="py-3 px-4">{getHistoryChannelBadge(h.channel)}</td>
+                        <td className="py-3 px-4">
+                          <div className="flex items-center gap-1 text-xs">
+                            <Navigation className="w-3 h-3 text-[#8B5FBF] shrink-0" />
+                            <span className="text-[#1A2744] font-medium max-w-[130px] truncate" title={h.destination}>{h.destination}</span>
+                          </div>
+                        </td>
+                        <td className="py-3 px-4">
+                          <div className="flex flex-col">
+                            <span className="text-[#7A8599] text-xs">{h.sentAt}</span>
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 text-[#1A2744] text-xs font-medium">
+                          {h.recipientCount.toLocaleString()}
+                        </td>
+                        <td className="py-3 px-4">
+                          <div className="flex items-center gap-1.5">
+                            <div className="w-14 h-1.5 rounded-full bg-[#E8E0D4] overflow-hidden">
+                              <div className={`h-full rounded-full ${h.deliveryRate >= 90 ? 'bg-[#5E9A64]' : h.deliveryRate >= 70 ? 'bg-[#C49A2A]' : 'bg-[#D45B5B]'}`} style={{ width: `${h.deliveryRate}%` }} />
+                            </div>
+                            <span className={`text-[10px] font-semibold ${h.deliveryRate >= 90 ? 'text-[#5E9A64]' : h.deliveryRate >= 70 ? 'text-[#C49A2A]' : 'text-[#D45B5B]'}`}>{h.deliveryRate}%</span>
+                          </div>
+                        </td>
+                        <td className="py-3 px-4">
+                          <div className="flex items-center gap-1.5">
+                            <div className="w-14 h-1.5 rounded-full bg-[#E8E0D4] overflow-hidden">
+                              <div className="h-full rounded-full bg-[#8B5FBF]" style={{ width: `${h.openRate}%` }} />
+                            </div>
+                            <span className="text-[10px] font-semibold text-[#8B5FBF]">{h.openRate}%</span>
+                          </div>
+                        </td>
+                        <td className="py-3 px-4">{getHistoryStatusBadge(h.status)}</td>
+                      </tr>
+                    ))}
+                    {filteredHistory.length === 0 && (
+                      <tr><td colSpan={9} className="py-8 text-center text-[#7A8599] text-sm">No notification history found.</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
 
@@ -651,6 +910,81 @@ export default function Notifications() {
                 rows={3}
               />
             </div>
+
+            {/* Delivery Type Toggle Buttons - In-App & Push */}
+            <div>
+              <Label className="text-xs text-[#7A8599] mb-2 block">Delivery Type</Label>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => toggleDeliveryType('In-App')}
+                  className={`flex items-center gap-1.5 px-4 py-2 rounded-[10px] text-sm font-medium border-2 transition-all ${
+                    broadcastForm.deliveryType.includes('In-App')
+                      ? 'bg-[#5E9A64] text-white border-[#5E9A64] shadow-sm'
+                      : 'bg-white text-[#7A8599] border-[#E8E0D4] hover:border-[#5E9A64] hover:text-[#5E9A64]'
+                  }`}
+                >
+                  <Monitor className="w-4 h-4" />
+                  In-App
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleDeliveryType('Push')}
+                  className={`flex items-center gap-1.5 px-4 py-2 rounded-[10px] text-sm font-medium border-2 transition-all ${
+                    broadcastForm.deliveryType.includes('Push')
+                      ? 'bg-[#6BA5C4] text-white border-[#6BA5C4] shadow-sm'
+                      : 'bg-white text-[#7A8599] border-[#E8E0D4] hover:border-[#6BA5C4] hover:text-[#6BA5C4]'
+                  }`}
+                >
+                  <Smartphone className="w-4 h-4" />
+                  Push
+                </button>
+                {broadcastForm.deliveryType.length === 2 && (
+                  <Badge className="bg-[#F5EFE3] text-[#C49A2A] text-[10px] rounded-full ml-1">
+                    <Monitor className="w-3 h-3 mr-0.5" /><Smartphone className="w-3 h-3 mr-1" />Both channels
+                  </Badge>
+                )}
+              </div>
+              {broadcastForm.deliveryType.length === 0 && (
+                <p className="text-[10px] text-[#D45B5B] mt-1">Select at least one delivery type</p>
+              )}
+            </div>
+
+            {/* Destination - Where notification goes in the app */}
+            <div>
+              <Label className="text-xs text-[#7A8599]">Destination <span className="text-[10px] font-normal">(Where the notification navigates to in the app)</span></Label>
+              <Select
+                value={broadcastForm.destination}
+                onValueChange={(v) => setBroadcastForm({ ...broadcastForm, destination: v })}
+              >
+                <SelectTrigger className="mt-1 bg-white border-[#E8E0D4] rounded-[10px] h-9">
+                  <div className="flex items-center gap-1.5">
+                    <Navigation className="w-3.5 h-3.5 text-[#8B5FBF]" />
+                    <SelectValue placeholder="Select destination screen" />
+                  </div>
+                </SelectTrigger>
+                <SelectContent className="bg-white border-[#E8E0D4] rounded-[10px]">
+                  {notificationDestinationOptions.map((dest) => (
+                    <SelectItem key={dest} value={dest} className="text-xs">
+                      <div className="flex items-center gap-1.5">
+                        <Navigation className="w-3 h-3 text-[#8B5FBF]" />
+                        {dest}
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {broadcastForm.destination && (
+                <div className="mt-2 p-2 bg-[#F0E6F8] rounded-[8px] border border-[#8B5FBF]/20">
+                  <div className="flex items-center gap-1.5">
+                    <Navigation className="w-3.5 h-3.5 text-[#8B5FBF]" />
+                    <span className="text-[10px] font-medium text-[#8B5FBF]">Tapping this notification will navigate the champion to:</span>
+                  </div>
+                  <p className="text-xs font-semibold text-[#1A2744] ml-5 mt-0.5">{broadcastForm.destination}</p>
+                </div>
+              )}
+            </div>
+
             <div>
               <Label className="text-xs text-[#7A8599]">Target Regions</Label>
               <div className="flex flex-wrap gap-2 mt-1">
