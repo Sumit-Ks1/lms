@@ -19,6 +19,14 @@ import {
   Video,
   Users,
   Bell,
+  FolderOpen,
+  HelpCircle,
+  Database,
+  Layout,
+  Layers,
+  Puzzle,
+  Route,
+  Sliders,
 } from 'lucide-react';
 
 export type PageId =
@@ -34,7 +42,16 @@ export type PageId =
   | 'notifications'
   | 'analytics'
   | 'settings'
-  | 'workflow';
+  | 'workflow'
+  // CMS
+  | 'asset-library'
+  | 'question-bank'
+  | 'question-pools'
+  | 'template-builder'
+  | 'section-builder'
+  | 'module-builder'
+  | 'learning-path-builder'
+  | 'rules-engine';
 
 interface SidebarProps {
   activePage: PageId;
@@ -57,6 +74,19 @@ const navSections: { label: string; items: { id: PageId; label: string; icon: Re
       { id: 'videos', label: 'Video Library', icon: Video },
       { id: 'products', label: 'Product Catalog', icon: Package },
       { id: 'reels', label: 'Reel Management', icon: Film },
+    ],
+  },
+  {
+    label: 'CMS',
+    items: [
+      { id: 'asset-library', label: 'Asset Library', icon: FolderOpen },
+      { id: 'question-bank', label: 'Question Bank', icon: HelpCircle },
+      { id: 'question-pools', label: 'Question Pools', icon: Database },
+      { id: 'template-builder', label: 'Template Builder', icon: Layout },
+      { id: 'section-builder', label: 'Section Builder', icon: Layers },
+      { id: 'module-builder', label: 'Module Builder', icon: Puzzle },
+      { id: 'learning-path-builder', label: 'Learning Paths', icon: Route },
+      { id: 'rules-engine', label: 'Rules Engine', icon: Sliders },
     ],
   },
   {

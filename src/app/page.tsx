@@ -15,6 +15,14 @@ import Notifications from '@/components/admin/notifications';
 import Analytics from '@/components/admin/analytics';
 import Settings from '@/components/admin/settings';
 import WorkflowPage from '@/components/admin/workflow-page';
+import AssetLibrary from '@/components/admin/asset-library';
+import QuestionBank from '@/components/admin/question-bank';
+import QuestionPools from '@/components/admin/question-pools';
+import TemplateBuilder from '@/components/admin/template-builder';
+import SectionBuilder from '@/components/admin/section-builder';
+import ModuleBuilder from '@/components/admin/module-builder';
+import LearningPathBuilder from '@/components/admin/learning-path-builder';
+import RulesEngine from '@/components/admin/rules-engine';
 import { Bell, User, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -33,6 +41,14 @@ const pageTitles: Record<PageId, string> = {
   analytics: 'Analytics',
   settings: 'Settings',
   workflow: 'Workflow',
+  'asset-library': 'Asset Library',
+  'question-bank': 'Question Bank',
+  'question-pools': 'Question Pools',
+  'template-builder': 'Template Builder',
+  'section-builder': 'Section Builder',
+  'module-builder': 'Module Builder',
+  'learning-path-builder': 'Learning Path Builder',
+  'rules-engine': 'Rules Engine',
 };
 
 export default function Home() {
@@ -54,6 +70,14 @@ export default function Home() {
       case 'analytics': return <Analytics />;
       case 'settings': return <Settings />;
       case 'workflow': return <WorkflowPage />;
+      case 'asset-library': return <AssetLibrary />;
+      case 'question-bank': return <QuestionBank />;
+      case 'question-pools': return <QuestionPools />;
+      case 'template-builder': return <TemplateBuilder />;
+      case 'section-builder': return <SectionBuilder />;
+      case 'module-builder': return <ModuleBuilder />;
+      case 'learning-path-builder': return <LearningPathBuilder />;
+      case 'rules-engine': return <RulesEngine />;
       default: return <DashboardOverview />;
     }
   };

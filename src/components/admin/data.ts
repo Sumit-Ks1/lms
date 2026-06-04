@@ -732,3 +732,350 @@ export const globalConfig: GlobalConfig = {
   maxNotificationsPerDay: 5,
   sessionTimeoutMinutes: 30,
 };
+
+// ============================================================
+// CMS LAYER — Independent Entities
+// ============================================================
+
+// ---------- Asset Library ----------
+export type AssetType = 'video' | 'reel' | 'pdf' | 'image' | 'audio' | 'external';
+export type AssetStatus = 'Draft' | 'Review' | 'Published' | 'Archived';
+
+export type Asset = {
+  id: string;
+  type: AssetType;
+  title: string;
+  url: string;
+  thumbnailUrl: string;
+  fileSize?: string;
+  duration?: number;
+  tags: string[];
+  category: string;
+  language: string[];
+  roleMapping: string[];
+  status: AssetStatus;
+  version: number;
+  usageCount: number;
+  uploadedBy: string;
+  createdAt: string;
+  updatedAt: string;
+  description: string;
+  metadata: Record<string, string>;
+};
+
+export const assetCategories = [
+  'All', 'Product Knowledge', 'Sales Training', 'Compliance', 'Onboarding',
+  'Science', 'Soft Skills', 'Marketing', 'Testimonial',
+];
+
+export const assets: Asset[] = [
+  { id: 'a-v1', type: 'video', title: 'Mattress Fundamentals Explained', url: 'https://cdn.sleepwell.com/videos/mattress-fundamentals.mp4', thumbnailUrl: '', fileSize: '48.3 MB', duration: 272, tags: ['mattress', 'basics'], category: 'Product Knowledge', language: ['Hindi', 'English'], roleMapping: ['Sales Rep', 'Dealer'], status: 'Published', version: 3, usageCount: 5, uploadedBy: 'Admin Priya', createdAt: '2026-05-10', updatedAt: '2026-05-15', description: 'Core mattress types and construction.', metadata: { resolution: '1920x1080', codec: 'H.264', fps: '30' } },
+  { id: 'a-v2', type: 'video', title: 'Ortho Pro Deep Dive', url: 'https://cdn.sleepwell.com/videos/ortho-pro-deep-dive.mp4', thumbnailUrl: '', fileSize: '102.5 MB', duration: 540, tags: ['ortho', 'premium'], category: 'Product Knowledge', language: ['Hindi'], roleMapping: ['Sales Rep'], status: 'Published', version: 2, usageCount: 3, uploadedBy: 'Admin Ravi', createdAt: '2026-05-12', updatedAt: '2026-05-20', description: 'Comprehensive ortho features.', metadata: { resolution: '1920x1080', codec: 'H.264', fps: '30' } },
+  { id: 'a-v3', type: 'video', title: 'Customer Handling Masterclass', url: 'https://cdn.sleepwell.com/videos/customer-handling.mp4', thumbnailUrl: '', fileSize: '78.2 MB', duration: 420, tags: ['soft-skills', 'customer'], category: 'Soft Skills', language: ['Hindi', 'English'], roleMapping: roleOptions, status: 'Published', version: 4, usageCount: 8, uploadedBy: 'Admin Neha', createdAt: '2026-05-08', updatedAt: '2026-05-22', description: 'Techniques for handling customer queries.', metadata: { resolution: '1920x1080', codec: 'H.264', fps: '30' } },
+  { id: 'a-r1', type: 'reel', title: 'Ortho Pro 60-Second Demo Reel', url: 'https://cdn.sleepwell.com/reels/ortho-pro-demo.mp4', thumbnailUrl: '', fileSize: '12.5 MB', duration: 60, tags: ['ortho', 'demo', 'reel'], category: 'Product Knowledge', language: ['Hindi'], roleMapping: ['Sales Rep', 'Dealer'], status: 'Published', version: 1, usageCount: 2, uploadedBy: 'Admin Ravi', createdAt: '2026-05-28', updatedAt: '2026-05-28', description: '9:16 portrait reel for ortho demo.', metadata: { aspectRatio: '9:16', resolution: '1080x1920' } },
+  { id: 'a-r2', type: 'reel', title: 'Latex Benefits Reel', url: 'https://cdn.sleepwell.com/reels/latex-benefits.mp4', thumbnailUrl: '', fileSize: '8.2 MB', duration: 45, tags: ['latex', 'tips'], category: 'Product Knowledge', language: ['English'], roleMapping: roleOptions, status: 'Published', version: 1, usageCount: 1, uploadedBy: 'Admin Priya', createdAt: '2026-05-29', updatedAt: '2026-05-30', description: 'Short reel on latex advantages.', metadata: { aspectRatio: '9:16', resolution: '1080x1920' } },
+  { id: 'a-p1', type: 'pdf', title: 'Product Comparison Guide 2026', url: 'https://cdn.sleepwell.com/docs/product-comparison-2026.pdf', thumbnailUrl: '', fileSize: '2.4 MB', duration: undefined, tags: ['comparison', 'catalog'], category: 'Product Knowledge', language: ['English'], roleMapping: roleOptions, status: 'Published', version: 2, usageCount: 6, uploadedBy: 'Admin Priya', createdAt: '2026-04-01', updatedAt: '2026-05-10', description: 'Complete product range comparison PDF.', metadata: { pages: '24', format: 'A4' } },
+  { id: 'a-p2', type: 'pdf', title: 'Warranty & Returns Policy', url: 'https://cdn.sleepwell.com/docs/warranty-returns.pdf', thumbnailUrl: '', fileSize: '1.1 MB', duration: undefined, tags: ['warranty', 'compliance'], category: 'Compliance', language: ['Hindi', 'English'], roleMapping: roleOptions, status: 'Published', version: 5, usageCount: 4, uploadedBy: 'Admin Neha', createdAt: '2026-01-15', updatedAt: '2026-06-01', description: 'Official warranty and returns process.', metadata: { pages: '12', format: 'A4' } },
+  { id: 'a-i1', type: 'image', title: 'Ortho Pro Product Banner', url: '/images/products/ortho-pro.png', thumbnailUrl: '/images/products/ortho-pro.png', fileSize: '890 KB', duration: undefined, tags: ['ortho', 'banner', 'product'], category: 'Marketing', language: ['English'], roleMapping: roleOptions, status: 'Published', version: 1, usageCount: 3, uploadedBy: 'Admin Ravi', createdAt: '2026-05-01', updatedAt: '2026-05-01', description: 'Official Ortho Pro product image.', metadata: { dimensions: '1920x1080', format: 'PNG' } },
+  { id: 'a-i2', type: 'image', title: 'DreamLite Lifestyle Shot', url: '/images/products/dreamlite.png', thumbnailUrl: '/images/products/dreamlite.png', fileSize: '1.1 MB', duration: undefined, tags: ['dreamlite', 'lifestyle', 'memory-foam'], category: 'Marketing', language: ['English'], roleMapping: roleOptions, status: 'Published', version: 1, usageCount: 2, uploadedBy: 'Admin Priya', createdAt: '2026-05-02', updatedAt: '2026-05-02', description: 'DreamLite supreme lifestyle photograph.', metadata: { dimensions: '1920x1080', format: 'PNG' } },
+  { id: 'a-au1', type: 'audio', title: 'Mattress Care Tips Podcast', url: 'https://cdn.sleepwell.com/audio/mattress-care-tips.mp3', thumbnailUrl: '', fileSize: '18.4 MB', duration: 1140, tags: ['care', 'tips', 'audio'], category: 'Product Knowledge', language: ['Hindi'], roleMapping: roleOptions, status: 'Published', version: 1, usageCount: 1, uploadedBy: 'Admin Priya', createdAt: '2026-05-20', updatedAt: '2026-05-20', description: 'Audio guide on mattress care and maintenance.', metadata: { bitrate: '128kbps', format: 'MP3' } },
+  { id: 'a-e1', type: 'external', title: 'Sleepwell Official Website', url: 'https://www.sleepwell.in', thumbnailUrl: '', fileSize: undefined, duration: undefined, tags: ['brand', 'reference'], category: 'Marketing', language: ['Hindi', 'English'], roleMapping: roleOptions, status: 'Published', version: 1, usageCount: 2, uploadedBy: 'Admin Ravi', createdAt: '2026-01-01', updatedAt: '2026-01-01', description: 'Official Sleepwell brand website.', metadata: { domain: 'sleepwell.in' } },
+  { id: 'a-e2', type: 'external', title: 'Sleep Foundation Article', url: 'https://www.sleepfoundation.org/sleep-health', thumbnailUrl: '', fileSize: undefined, duration: undefined, tags: ['science', 'reference', 'health'], category: 'Science', language: ['English'], roleMapping: roleOptions, status: 'Published', version: 1, usageCount: 1, uploadedBy: 'Admin Neha', createdAt: '2026-03-01', updatedAt: '2026-03-01', description: 'External article on sleep health benefits.', metadata: { domain: 'sleepfoundation.org' } },
+];
+
+// ---------- Question Bank ----------
+export type QuestionType = 'mcq' | 'multiselect' | 'truefalse' | 'subjective' | 'fillblank' | 'video-based' | 'image-based' | 'poll';
+export type DifficultyLevel = 'Easy' | 'Medium' | 'Hard';
+
+export type QuestionOption = {
+  id: string;
+  text: string;
+  imageUrl?: string;
+  videoUrl?: string;
+  isCorrect: boolean;
+  weightage?: number;
+};
+
+export type Question = {
+  id: string;
+  type: QuestionType;
+  text: string;
+  imageUrl?: string;
+  videoUrl?: string;
+  audioUrl?: string;
+  options: QuestionOption[];
+  correctAnswer?: string;
+  difficulty: DifficultyLevel;
+  tags: string[];
+  category: string;
+  explanation: string;
+  explanationImageUrl?: string;
+  partialScoring: boolean;
+  negativeMarking: boolean;
+  negativeMarkPercent: number;
+  maxScore: number;
+  estimatedSeconds: number;
+  usedInPools: string[];
+  createdAt: string;
+  updatedAt: string;
+  createdBy: string;
+};
+
+export const questionCategories = [
+  'All', 'Product Knowledge', 'Science', 'Soft Skills', 'Sales', 'Compliance', 'Policy',
+];
+
+export const questions: Question[] = [
+  { id: 'q1', type: 'mcq', text: 'Which mattress type is best recommended for back pain relief?', options: [{ id: 'q1-a', text: 'Memory Foam', isCorrect: false, weightage: 0 }, { id: 'q1-b', text: 'Orthopedic', isCorrect: true, weightage: 100 }, { id: 'q1-c', text: 'Coir', isCorrect: false, weightage: 0 }, { id: 'q1-d', text: 'Spring', isCorrect: false, weightage: 0 }], difficulty: 'Easy', tags: ['ortho', 'back-pain', 'product'], category: 'Product Knowledge', explanation: 'Orthopedic mattresses have targeted zone support for spinal alignment.', partialScoring: false, negativeMarking: false, negativeMarkPercent: 0, maxScore: 10, estimatedSeconds: 30, usedInPools: ['pool-1'], createdAt: '2026-05-01', updatedAt: '2026-05-01', createdBy: 'Admin Priya' },
+  { id: 'q2', type: 'mcq', text: 'What is the warranty period for Sleepwell Ortho Pro?', options: [{ id: 'q2-a', text: '5 years', isCorrect: false, weightage: 0 }, { id: 'q2-b', text: '7 years', isCorrect: false, weightage: 0 }, { id: 'q2-c', text: '10 years', isCorrect: true, weightage: 100 }, { id: 'q2-d', text: '15 years', isCorrect: false, weightage: 0 }], difficulty: 'Easy', tags: ['ortho', 'warranty'], category: 'Product Knowledge', explanation: 'Sleepwell Ortho Pro comes with a 10-year warranty.', partialScoring: false, negativeMarking: true, negativeMarkPercent: 25, maxScore: 10, estimatedSeconds: 20, usedInPools: ['pool-1'], createdAt: '2026-05-01', updatedAt: '2026-05-01', createdBy: 'Admin Ravi' },
+  { id: 'q3', type: 'mcq', text: 'How many support zones does the Ortho Pro mattress have?', options: [{ id: 'q3-a', text: '3', isCorrect: false, weightage: 0 }, { id: 'q3-b', text: '5', isCorrect: true, weightage: 100 }, { id: 'q3-c', text: '7', isCorrect: false, weightage: 0 }, { id: 'q3-d', text: '9', isCorrect: false, weightage: 0 }], difficulty: 'Medium', tags: ['ortho', 'product'], category: 'Product Knowledge', explanation: 'The Ortho Pro features a 5-zone support system.', partialScoring: false, negativeMarking: false, negativeMarkPercent: 0, maxScore: 10, estimatedSeconds: 25, usedInPools: ['pool-1'], createdAt: '2026-05-02', updatedAt: '2026-05-02', createdBy: 'Admin Priya' },
+  { id: 'q4', type: 'multiselect', text: 'Which of the following are benefits of a latex mattress? (Select all that apply)', options: [{ id: 'q4-a', text: 'Eco-friendly', isCorrect: true, weightage: 33 }, { id: 'q4-b', text: 'Hypoallergenic', isCorrect: true, weightage: 33 }, { id: 'q4-c', text: 'Cheapest option', isCorrect: false, weightage: 0 }, { id: 'q4-d', text: 'Naturally cooling', isCorrect: true, weightage: 34 }], difficulty: 'Medium', tags: ['latex', 'benefits'], category: 'Product Knowledge', explanation: 'Latex mattresses are eco-friendly, hypoallergenic, and naturally cooling.', partialScoring: true, negativeMarking: false, negativeMarkPercent: 0, maxScore: 15, estimatedSeconds: 45, usedInPools: ['pool-2'], createdAt: '2026-05-03', updatedAt: '2026-05-03', createdBy: 'Admin Ravi' },
+  { id: 'q5', type: 'multiselect', text: 'Which closing techniques are recommended in sales? (Select all that apply)', options: [{ id: 'q5-a', text: 'Assumptive close', isCorrect: true, weightage: 25 }, { id: 'q5-b', text: 'Urgency close', isCorrect: true, weightage: 25 }, { id: 'q5-c', text: 'Pressure close', isCorrect: false, weightage: 0 }, { id: 'q5-d', text: 'Summary close', isCorrect: true, weightage: 25 }, { id: 'q5-e', text: 'Choice close', isCorrect: true, weightage: 25 }], difficulty: 'Hard', tags: ['sales', 'closing'], category: 'Sales', explanation: 'Ethical closing techniques: assumptive, urgency, summary, and choice close.', partialScoring: true, negativeMarking: false, negativeMarkPercent: 0, maxScore: 20, estimatedSeconds: 60, usedInPools: ['pool-3'], createdAt: '2026-05-04', updatedAt: '2026-05-04', createdBy: 'Admin Neha' },
+  { id: 'q6', type: 'truefalse', text: 'Orthopedic mattresses are recommended by doctors for spinal alignment.', options: [{ id: 'q6-t', text: 'True', isCorrect: true, weightage: 100 }, { id: 'q6-f', text: 'False', isCorrect: false, weightage: 0 }], correctAnswer: 'True', difficulty: 'Easy', tags: ['ortho', 'health'], category: 'Product Knowledge', explanation: 'Yes, orthopedic mattresses are designed with doctor-recommended support zones.', partialScoring: false, negativeMarking: false, negativeMarkPercent: 0, maxScore: 5, estimatedSeconds: 15, usedInPools: ['pool-1', 'pool-2'], createdAt: '2026-05-05', updatedAt: '2026-05-05', createdBy: 'Admin Priya' },
+  { id: 'q7', type: 'truefalse', text: 'Memory foam mattresses are suitable for all sleeping positions.', options: [{ id: 'q7-t', text: 'True', isCorrect: false, weightage: 0 }, { id: 'q7-f', text: 'False', isCorrect: true, weightage: 100 }], correctAnswer: 'False', difficulty: 'Medium', tags: ['memory-foam', 'sleeping-positions'], category: 'Science', explanation: 'Memory foam is best for side sleepers; stomach sleepers may need firmer support.', partialScoring: false, negativeMarking: true, negativeMarkPercent: 50, maxScore: 5, estimatedSeconds: 15, usedInPools: ['pool-2'], createdAt: '2026-05-06', updatedAt: '2026-05-06', createdBy: 'Admin Ravi' },
+  { id: 'q8', type: 'subjective', text: 'Describe how you would handle a customer who complains about mattress firmness after purchase.', options: [], difficulty: 'Hard', tags: ['customer-handling', 'objection'], category: 'Soft Skills', explanation: 'Model answer: Empathize, explain break-in period, offer exchange if within policy.', partialScoring: false, negativeMarking: false, negativeMarkPercent: 0, maxScore: 20, estimatedSeconds: 180, usedInPools: ['pool-3'], createdAt: '2026-05-07', updatedAt: '2026-05-07', createdBy: 'Admin Neha' },
+  { id: 'q9', type: 'fillblank', text: 'The Latex Plus Natural mattress has a ___-year warranty.', options: [], correctAnswer: '12', difficulty: 'Easy', tags: ['latex', 'warranty'], category: 'Product Knowledge', explanation: 'The Latex Plus Natural comes with a 12-year warranty, the longest in the range.', partialScoring: false, negativeMarking: false, negativeMarkPercent: 0, maxScore: 10, estimatedSeconds: 20, usedInPools: ['pool-2'], createdAt: '2026-05-08', updatedAt: '2026-05-08', createdBy: 'Admin Priya' },
+  { id: 'q10', type: 'fillblank', text: 'Champions earn ___ XP for getting a UGC reel approved.', options: [], correctAnswer: '200', difficulty: 'Easy', tags: ['xp', 'ugc'], category: 'Policy', explanation: 'UGC reel approval earns 200 XP as per the XP rules.', partialScoring: false, negativeMarking: false, negativeMarkPercent: 0, maxScore: 5, estimatedSeconds: 20, usedInPools: [], createdAt: '2026-05-09', updatedAt: '2026-05-09', createdBy: 'Admin Ravi' },
+  { id: 'q11', type: 'video-based', text: 'Watch the video and answer: What is the primary benefit highlighted in the Ortho Pro demonstration?', videoUrl: 'https://cdn.sleepwell.com/videos/ortho-pro-deep-dive.mp4', options: [{ id: 'q11-a', text: 'Temperature regulation', isCorrect: false, weightage: 0 }, { id: 'q11-b', text: 'Spinal alignment and back pain relief', isCorrect: true, weightage: 100 }, { id: 'q11-c', text: 'Motion isolation', isCorrect: false, weightage: 0 }, { id: 'q11-d', text: 'Budget pricing', isCorrect: false, weightage: 0 }], difficulty: 'Medium', tags: ['ortho', 'video'], category: 'Product Knowledge', explanation: 'The video emphasizes spinal alignment as the core USP of Ortho Pro.', partialScoring: false, negativeMarking: false, negativeMarkPercent: 0, maxScore: 15, estimatedSeconds: 300, usedInPools: ['pool-1'], createdAt: '2026-05-10', updatedAt: '2026-05-10', createdBy: 'Admin Priya' },
+  { id: 'q12', type: 'image-based', text: 'Look at the product image below. Which tier does this mattress belong to?', imageUrl: '/images/products/ortho-pro.png', options: [{ id: 'q12-a', text: 'Value', isCorrect: false, weightage: 0 }, { id: 'q12-b', text: 'Mid-Range', isCorrect: false, weightage: 0 }, { id: 'q12-c', text: 'Premium', isCorrect: true, weightage: 100 }], difficulty: 'Easy', tags: ['product', 'identification'], category: 'Product Knowledge', explanation: 'Sleepwell Ortho Pro is in the Premium tier.', partialScoring: false, negativeMarking: false, negativeMarkPercent: 0, maxScore: 10, estimatedSeconds: 30, usedInPools: ['pool-2'], createdAt: '2026-05-11', updatedAt: '2026-05-11', createdBy: 'Admin Ravi' },
+  { id: 'q13', type: 'poll', text: 'Which product do your customers ask about most often?', options: [{ id: 'q13-a', text: 'Ortho Pro', isCorrect: false }, { id: 'q13-b', text: 'DreamLite Supreme', isCorrect: false }, { id: 'q13-c', text: 'Latex Plus Natural', isCorrect: false }, { id: 'q13-d', text: 'Spring Comfort Plus', isCorrect: false }], difficulty: 'Easy', tags: ['poll', 'market-research'], category: 'Sales', explanation: '', partialScoring: false, negativeMarking: false, negativeMarkPercent: 0, maxScore: 0, estimatedSeconds: 20, usedInPools: [], createdAt: '2026-05-12', updatedAt: '2026-05-12', createdBy: 'Admin Neha' },
+  { id: 'q14', type: 'poll', text: 'How confident are you in explaining latex mattress benefits to customers?', options: [{ id: 'q14-a', text: 'Very confident', isCorrect: false }, { id: 'q14-b', text: 'Somewhat confident', isCorrect: false }, { id: 'q14-c', text: 'Not confident', isCorrect: false }], difficulty: 'Easy', tags: ['poll', 'self-assessment'], category: 'Sales', explanation: '', partialScoring: false, negativeMarking: false, negativeMarkPercent: 0, maxScore: 0, estimatedSeconds: 15, usedInPools: [], createdAt: '2026-05-13', updatedAt: '2026-05-13', createdBy: 'Admin Priya' },
+  { id: 'q15', type: 'mcq', text: 'What is the primary material used in DreamLite Supreme?', options: [{ id: 'q15-a', text: 'Natural Latex', isCorrect: false, weightage: 0 }, { id: 'q15-b', text: 'Memory Foam with Cooling Gel', isCorrect: true, weightage: 100 }, { id: 'q15-c', text: 'Rebonded Foam', isCorrect: false, weightage: 0 }, { id: 'q15-d', text: 'Coir', isCorrect: false, weightage: 0 }], difficulty: 'Easy', tags: ['dreamlite', 'material'], category: 'Product Knowledge', explanation: 'DreamLite Supreme uses memory foam with a cooling gel layer.', partialScoring: false, negativeMarking: false, negativeMarkPercent: 0, maxScore: 10, estimatedSeconds: 25, usedInPools: ['pool-2'], createdAt: '2026-05-14', updatedAt: '2026-05-14', createdBy: 'Admin Ravi' },
+  { id: 'q16', type: 'mcq', text: 'Which technique helps address the "I need to think about it" objection?', options: [{ id: 'q16-a', text: 'Walk away technique', isCorrect: false, weightage: 0 }, { id: 'q16-b', text: 'Feel-Felt-Found method', isCorrect: true, weightage: 100 }, { id: 'q16-c', text: 'Ignore the objection', isCorrect: false, weightage: 0 }, { id: 'q16-d', text: 'Offer a discount immediately', isCorrect: false, weightage: 0 }], difficulty: 'Hard', tags: ['objection', 'sales'], category: 'Sales', explanation: 'Feel-Felt-Found: I understand how you feel; others felt the same way; here is what they found...', partialScoring: false, negativeMarking: true, negativeMarkPercent: 25, maxScore: 10, estimatedSeconds: 40, usedInPools: ['pool-3'], createdAt: '2026-05-15', updatedAt: '2026-05-15', createdBy: 'Admin Neha' },
+  { id: 'q17', type: 'mcq', text: 'What does REM stand for in sleep science?', options: [{ id: 'q17-a', text: 'Rapid Eye Movement', isCorrect: true, weightage: 100 }, { id: 'q17-b', text: 'Relaxed Eye Monitoring', isCorrect: false, weightage: 0 }, { id: 'q17-c', text: 'Regular Eye Measurement', isCorrect: false, weightage: 0 }, { id: 'q17-d', text: 'Rest Eyelid Mode', isCorrect: false, weightage: 0 }], difficulty: 'Medium', tags: ['science', 'sleep-stages'], category: 'Science', explanation: 'REM (Rapid Eye Movement) is the sleep stage associated with dreaming.', partialScoring: false, negativeMarking: false, negativeMarkPercent: 0, maxScore: 10, estimatedSeconds: 25, usedInPools: [], createdAt: '2026-05-16', updatedAt: '2026-05-16', createdBy: 'Admin Priya' },
+  { id: 'q18', type: 'subjective', text: "A customer is comparing Sleepwell Ortho Pro with a competitor's orthopedic mattress at a lower price. How would you pitch Sleepwell?", options: [], difficulty: 'Hard', tags: ['competition', 'pitch', 'objection'], category: 'Sales', explanation: 'Focus on: brand trust, 10-year warranty, doctor endorsement, 5-zone support, after-sales service.', partialScoring: false, negativeMarking: false, negativeMarkPercent: 0, maxScore: 25, estimatedSeconds: 240, usedInPools: ['pool-3'], createdAt: '2026-05-17', updatedAt: '2026-05-17', createdBy: 'Admin Ravi' },
+  { id: 'q19', type: 'fillblank', text: 'The Sleepwell Spine Guard falls in the ___ tier.', options: [], correctAnswer: 'Mid-Range', difficulty: 'Easy', tags: ['spine-guard', 'tier'], category: 'Product Knowledge', explanation: 'Spine Guard is positioned in the Mid-Range tier.', partialScoring: false, negativeMarking: false, negativeMarkPercent: 0, maxScore: 5, estimatedSeconds: 15, usedInPools: [], createdAt: '2026-05-18', updatedAt: '2026-05-18', createdBy: 'Admin Neha' },
+  { id: 'q20', type: 'multiselect', text: 'Which Indian languages is the Mattress Fundamentals module available in? (Select all)', options: [{ id: 'q20-a', text: 'Hindi', isCorrect: true, weightage: 50 }, { id: 'q20-b', text: 'English', isCorrect: true, weightage: 50 }, { id: 'q20-c', text: 'Tamil', isCorrect: false, weightage: 0 }, { id: 'q20-d', text: 'Telugu', isCorrect: false, weightage: 0 }], difficulty: 'Easy', tags: ['language', 'module'], category: 'Policy', explanation: 'Mattress Fundamentals 101 is available in Hindi and English.', partialScoring: true, negativeMarking: false, negativeMarkPercent: 0, maxScore: 10, estimatedSeconds: 30, usedInPools: [], createdAt: '2026-05-19', updatedAt: '2026-05-19', createdBy: 'Admin Priya' },
+];
+
+// ---------- Question Pools ----------
+export type QuestionPool = {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  tags: string[];
+  questionIds: string[];
+  usedInQuizzes: string[];
+  createdAt: string;
+  updatedAt: string;
+  createdBy: string;
+};
+
+export const questionPools: QuestionPool[] = [
+  { id: 'pool-1', name: 'Ortho Pro Quiz Pool', description: 'Questions covering Ortho Pro features, warranty, and benefits.', category: 'Product Knowledge', tags: ['ortho', 'premium'], questionIds: ['q1', 'q2', 'q3', 'q6', 'q11'], usedInQuizzes: ['comp-q1', 'comp-q2'], createdAt: '2026-05-15', updatedAt: '2026-05-20', createdBy: 'Admin Priya' },
+  { id: 'pool-2', name: 'General Product Knowledge Pool', description: 'Mixed product questions across the Sleepwell range.', category: 'Product Knowledge', tags: ['general', 'product'], questionIds: ['q4', 'q6', 'q7', 'q9', 'q12', 'q15'], usedInQuizzes: ['comp-q3'], createdAt: '2026-05-16', updatedAt: '2026-05-22', createdBy: 'Admin Ravi' },
+  { id: 'pool-3', name: 'Sales & Soft Skills Pool', description: 'Scenario-based questions for sales techniques and customer handling.', category: 'Sales', tags: ['sales', 'soft-skills', 'scenario'], questionIds: ['q5', 'q8', 'q16', 'q18'], usedInQuizzes: ['comp-q4'], createdAt: '2026-05-17', updatedAt: '2026-05-25', createdBy: 'Admin Neha' },
+];
+
+// ---------- Learning Components ----------
+export type ComponentType = 'video' | 'pdf' | 'quiz' | 'reel' | 'poll' | 'survey' | 'assignment' | 'certificate';
+
+export type LearningComponent = {
+  id: string;
+  type: ComponentType;
+  label: string;
+  category?: string;
+  assetId?: string;
+  poolId?: string;
+  config: {
+    mandatory: boolean;
+    allowSkip: boolean;
+    passingScore?: number;
+    watchPercent?: number;
+    pdfMustView?: boolean;
+    maxAttempts?: number;
+    timeLimitMinutes?: number;
+  };
+  completionCriteria: string;
+};
+
+export const learningComponents: LearningComponent[] = [
+  { id: 'comp-v1', type: 'video', label: 'Mattress Fundamentals Video', assetId: 'a-v1', config: { mandatory: true, allowSkip: false, watchPercent: 80 }, completionCriteria: 'Watch at least 80% of the video' },
+  { id: 'comp-v2', type: 'video', label: 'Ortho Pro Deep Dive Video', assetId: 'a-v2', config: { mandatory: true, allowSkip: false, watchPercent: 90 }, completionCriteria: 'Watch at least 90% of the video' },
+  { id: 'comp-v3', type: 'video', label: 'Customer Handling Video', assetId: 'a-v3', config: { mandatory: true, allowSkip: false, watchPercent: 80 }, completionCriteria: 'Watch at least 80% of the video' },
+  { id: 'comp-p1', type: 'pdf', label: 'Product Comparison PDF', assetId: 'a-p1', config: { mandatory: false, allowSkip: true, pdfMustView: true }, completionCriteria: 'Open and view the PDF document' },
+  { id: 'comp-p2', type: 'pdf', label: 'Warranty Policy PDF', assetId: 'a-p2', config: { mandatory: true, allowSkip: false, pdfMustView: true }, completionCriteria: 'View the complete PDF document' },
+  { id: 'comp-q1', type: 'quiz', label: 'Ortho Pro Assessment Quiz', poolId: 'pool-1', config: { mandatory: true, allowSkip: false, passingScore: 70, maxAttempts: 3, timeLimitMinutes: 15 }, completionCriteria: 'Score at least 70% in the quiz' },
+  { id: 'comp-q2', type: 'quiz', label: 'Ortho Product Knowledge Quiz', poolId: 'pool-1', config: { mandatory: true, allowSkip: false, passingScore: 60, maxAttempts: 5, timeLimitMinutes: 10 }, completionCriteria: 'Score at least 60% in the quiz' },
+  { id: 'comp-q3', type: 'quiz', label: 'General Product Quiz', poolId: 'pool-2', config: { mandatory: false, allowSkip: true, passingScore: 50, maxAttempts: 3, timeLimitMinutes: 12 }, completionCriteria: 'Score at least 50% in the quiz' },
+  { id: 'comp-q4', type: 'quiz', label: 'Sales Skills Assessment', poolId: 'pool-3', config: { mandatory: true, allowSkip: false, passingScore: 75, maxAttempts: 2, timeLimitMinutes: 20 }, completionCriteria: 'Score at least 75% in the quiz' },
+  { id: 'comp-r1', type: 'reel', label: 'Ortho Pro Reel', assetId: 'a-r1', config: { mandatory: false, allowSkip: true, watchPercent: 50 }, completionCriteria: 'Watch at least 50% of the reel' },
+  { id: 'comp-po1', type: 'poll', label: 'Customer Preference Poll', config: { mandatory: false, allowSkip: true }, completionCriteria: 'Submit your poll response' },
+  { id: 'comp-s1', type: 'survey', label: 'Post-Module Survey', config: { mandatory: false, allowSkip: true }, completionCriteria: 'Complete the post-module survey' },
+  { id: 'comp-a1', type: 'assignment', label: 'Sales Pitch Assignment', config: { mandatory: true, allowSkip: false }, completionCriteria: 'Submit your assignment' },
+  { id: 'comp-c1', type: 'certificate', label: 'Ortho Pro Expert Certificate', config: { mandatory: false, allowSkip: true }, completionCriteria: 'Complete all mandatory components' },
+];
+
+// ---------- Learning Templates ----------
+export type TemplateSlot = {
+  id: string;
+  order: number;
+  componentType: ComponentType;
+  label: string;
+  category?: string;
+  mandatory: boolean;
+  completionRule: string;
+};
+
+export type LearningTemplate = {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  slots: TemplateSlot[];
+  usageCount: number;
+  createdAt: string;
+  updatedAt: string;
+  createdBy: string;
+};
+
+export const learningTemplates: LearningTemplate[] = [
+  { id: 'tmpl-1', name: 'Video → Quiz → PDF', description: 'Standard learning flow: watch video, take quiz, read supporting document.', category: 'Product Knowledge', slots: [{ id: 'slot-1-1', order: 1, componentType: 'video', label: 'Instructional Video', mandatory: true, completionRule: 'Watch 80%' }, { id: 'slot-1-2', order: 2, componentType: 'quiz', label: 'Knowledge Check Quiz', mandatory: true, completionRule: 'Pass at 70%' }, { id: 'slot-1-3', order: 3, componentType: 'pdf', label: 'Reference Document', mandatory: false, completionRule: 'View PDF' }], usageCount: 4, createdAt: '2026-04-01', updatedAt: '2026-05-10', createdBy: 'Admin Priya' },
+  { id: 'tmpl-2', name: 'PDF → Quiz', description: 'Read document, then test comprehension.', category: 'Compliance', slots: [{ id: 'slot-2-1', order: 1, componentType: 'pdf', label: 'Policy Document', mandatory: true, completionRule: 'View PDF' }, { id: 'slot-2-2', order: 2, componentType: 'quiz', label: 'Compliance Quiz', mandatory: true, completionRule: 'Pass at 80%' }], usageCount: 2, createdAt: '2026-04-05', updatedAt: '2026-04-20', createdBy: 'Admin Ravi' },
+  { id: 'tmpl-3', name: 'Video → Video → Quiz → Survey', description: 'Two-part video series with quiz and feedback survey.', category: 'Sales', slots: [{ id: 'slot-3-1', order: 1, componentType: 'video', label: 'Part 1: Theory', mandatory: true, completionRule: 'Watch 75%' }, { id: 'slot-3-2', order: 2, componentType: 'video', label: 'Part 2: Application', mandatory: true, completionRule: 'Watch 75%' }, { id: 'slot-3-3', order: 3, componentType: 'quiz', label: 'Combined Assessment', mandatory: true, completionRule: 'Pass at 65%' }, { id: 'slot-3-4', order: 4, componentType: 'survey', label: 'Feedback Survey', mandatory: false, completionRule: 'Submit response' }], usageCount: 3, createdAt: '2026-04-10', updatedAt: '2026-05-01', createdBy: 'Admin Neha' },
+  { id: 'tmpl-4', name: 'Reel → Poll → Quiz', description: 'Short reel engagement, poll for opinion, quiz for assessment.', category: 'Product Knowledge', slots: [{ id: 'slot-4-1', order: 1, componentType: 'reel', label: 'Product Reel', mandatory: true, completionRule: 'Watch 50%' }, { id: 'slot-4-2', order: 2, componentType: 'poll', label: 'Engagement Poll', mandatory: false, completionRule: 'Submit vote' }, { id: 'slot-4-3', order: 3, componentType: 'quiz', label: 'Product Quiz', mandatory: true, completionRule: 'Pass at 60%' }], usageCount: 1, createdAt: '2026-04-15', updatedAt: '2026-04-15', createdBy: 'Admin Priya' },
+  { id: 'tmpl-5', name: 'Video → Assignment → Certificate', description: 'Advanced template: watch, submit assignment, earn certificate.', category: 'Sales', slots: [{ id: 'slot-5-1', order: 1, componentType: 'video', label: 'Masterclass Video', mandatory: true, completionRule: 'Watch 90%' }, { id: 'slot-5-2', order: 2, componentType: 'assignment', label: 'Practical Assignment', mandatory: true, completionRule: 'Submit assignment' }, { id: 'slot-5-3', order: 3, componentType: 'certificate', label: 'Completion Certificate', mandatory: false, completionRule: 'All above complete' }], usageCount: 1, createdAt: '2026-04-20', updatedAt: '2026-05-05', createdBy: 'Admin Ravi' },
+];
+
+// ---------- Sections ----------
+export type SlotBinding = {
+  slotId: string;
+  componentId: string | null;
+};
+
+export type Section = {
+  id: string;
+  name: string;
+  description: string;
+  category?: string;
+  templateId: string;
+  slotBindings: SlotBinding[];
+  status: 'Draft' | 'Review' | 'Published' | 'Archived';
+  estimatedMinutes: number;
+  tags: string[];
+  language: string[];
+  usageCount: number;
+  createdAt: string;
+  updatedAt: string;
+  createdBy: string;
+};
+
+export const sections: Section[] = [
+  { id: 'sec-1', name: 'Mattress Fundamentals — Core Section', description: 'Core section covering mattress basics with video and quiz.', templateId: 'tmpl-1', slotBindings: [{ slotId: 'slot-1-1', componentId: 'comp-v1' }, { slotId: 'slot-1-2', componentId: 'comp-q2' }, { slotId: 'slot-1-3', componentId: 'comp-p1' }], status: 'Published', estimatedMinutes: 35, tags: ['mattress', 'basics'], language: ['Hindi', 'English'], usageCount: 2, createdAt: '2026-05-01', updatedAt: '2026-05-15', createdBy: 'Admin Priya' },
+  { id: 'sec-2', name: 'Ortho Pro — Product Deep Dive', description: 'In-depth section on Ortho Pro features, with video and quiz.', templateId: 'tmpl-1', slotBindings: [{ slotId: 'slot-1-1', componentId: 'comp-v2' }, { slotId: 'slot-1-2', componentId: 'comp-q1' }, { slotId: 'slot-1-3', componentId: 'comp-p1' }], status: 'Published', estimatedMinutes: 50, tags: ['ortho', 'premium'], language: ['Hindi'], usageCount: 1, createdAt: '2026-05-05', updatedAt: '2026-05-20', createdBy: 'Admin Ravi' },
+  { id: 'sec-3', name: 'Warranty & Compliance — Policy Section', description: 'Compliance section covering warranty policy and returns process.', templateId: 'tmpl-2', slotBindings: [{ slotId: 'slot-2-1', componentId: 'comp-p2' }, { slotId: 'slot-2-2', componentId: 'comp-q3' }], status: 'Published', estimatedMinutes: 20, tags: ['warranty', 'compliance'], language: ['Hindi', 'English'], usageCount: 3, createdAt: '2026-04-15', updatedAt: '2026-05-01', createdBy: 'Admin Neha' },
+  { id: 'sec-4', name: 'Sales Pitch Mastery — Part 1 & 2', description: 'Two-video sales training with assessment and feedback.', templateId: 'tmpl-3', slotBindings: [{ slotId: 'slot-3-1', componentId: 'comp-v1' }, { slotId: 'slot-3-2', componentId: 'comp-v2' }, { slotId: 'slot-3-3', componentId: 'comp-q4' }, { slotId: 'slot-3-4', componentId: 'comp-s1' }], status: 'Review', estimatedMinutes: 60, tags: ['sales', 'pitch'], language: ['Hindi', 'English'], usageCount: 0, createdAt: '2026-05-20', updatedAt: '2026-05-28', createdBy: 'Admin Priya' },
+  { id: 'sec-5', name: 'Reel Engagement — Ortho Series', description: 'Watch ortho reel, vote in poll, take product quiz.', templateId: 'tmpl-4', slotBindings: [{ slotId: 'slot-4-1', componentId: 'comp-r1' }, { slotId: 'slot-4-2', componentId: 'comp-po1' }, { slotId: 'slot-4-3', componentId: 'comp-q2' }], status: 'Draft', estimatedMinutes: 15, tags: ['reel', 'engagement', 'ortho'], language: ['Hindi'], usageCount: 0, createdAt: '2026-05-25', updatedAt: '2026-05-25', createdBy: 'Admin Ravi' },
+  { id: 'sec-6', name: 'Advanced Sales Masterclass', description: 'Customer handling video, practical assignment, certificate.', templateId: 'tmpl-5', slotBindings: [{ slotId: 'slot-5-1', componentId: 'comp-v3' }, { slotId: 'slot-5-2', componentId: 'comp-a1' }, { slotId: 'slot-5-3', componentId: 'comp-c1' }], status: 'Draft', estimatedMinutes: 45, tags: ['sales', 'advanced', 'certificate'], language: ['Hindi', 'English'], usageCount: 0, createdAt: '2026-05-28', updatedAt: '2026-05-28', createdBy: 'Admin Neha' },
+  { id: 'sec-7', name: 'Sleep Science Foundations', description: 'Science video + PDF reference, general product knowledge quiz.', templateId: 'tmpl-1', slotBindings: [{ slotId: 'slot-1-1', componentId: 'comp-v1' }, { slotId: 'slot-1-2', componentId: 'comp-q3' }, { slotId: 'slot-1-3', componentId: 'comp-p1' }], status: 'Published', estimatedMinutes: 40, tags: ['science', 'sleep'], language: ['English'], usageCount: 1, createdAt: '2026-04-20', updatedAt: '2026-05-10', createdBy: 'Admin Priya' },
+  { id: 'sec-8', name: 'Customer Handling Essentials', description: 'Customer service video + compliance quiz for all champions.', templateId: 'tmpl-1', slotBindings: [{ slotId: 'slot-1-1', componentId: 'comp-v3' }, { slotId: 'slot-1-2', componentId: 'comp-q3' }, { slotId: 'slot-1-3', componentId: null }], status: 'Published', estimatedMinutes: 30, tags: ['customer', 'soft-skills'], language: ['Hindi', 'English'], usageCount: 2, createdAt: '2026-04-25', updatedAt: '2026-05-12', createdBy: 'Admin Ravi' },
+];
+
+// ---------- CMS Modules ----------
+export type Difficulty = 'Beginner' | 'Intermediate' | 'Advanced';
+
+export type CMSModule = {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  difficulty: Difficulty;
+  estimatedMinutes: number;
+  sectionIds: string[];
+  prerequisiteModuleIds: string[];
+  targetSegment: TargetSegment;
+  certification: boolean;
+  certificateTemplateId?: string;
+  xpReward: number;
+  mandatory: boolean;
+  status: 'Draft' | 'Review' | 'Published' | 'Scheduled' | 'Archived';
+  tags: string[];
+  language: string[];
+  version: number;
+  completionRate: number;
+  createdAt: string;
+  updatedAt: string;
+  publishedAt: string;
+  createdBy: string;
+};
+
+export const cmsModules: CMSModule[] = [
+  { id: 'mod-1', name: 'Mattress Fundamentals Program', description: 'Complete foundational training for all new champions covering mattress basics and compliance.', category: 'Product Knowledge', difficulty: 'Beginner', estimatedMinutes: 55, sectionIds: ['sec-1', 'sec-3'], prerequisiteModuleIds: [], targetSegment: { regions: ['All India'], tiers: ['All'], roles: roleOptions, languages: ['Hindi', 'English'], experienceLevel: ['New (0-3 months)'] }, certification: false, xpReward: 100, mandatory: true, status: 'Published', tags: ['mattress', 'onboarding', 'basics'], language: ['Hindi', 'English'], version: 2, completionRate: 78, createdAt: '2026-04-01', updatedAt: '2026-05-15', publishedAt: '2026-05-15', createdBy: 'Admin Priya' },
+  { id: 'mod-2', name: 'Ortho Pro Specialist Certification', description: 'Advanced product training for Ortho Pro. Earn specialist certification on completion.', category: 'Product Knowledge', difficulty: 'Intermediate', estimatedMinutes: 70, sectionIds: ['sec-2', 'sec-7'], prerequisiteModuleIds: ['mod-1'], targetSegment: { regions: ['All India'], tiers: ['Gold', 'Silver'], roles: ['Sales Rep', 'Dealer'], languages: ['Hindi', 'English'], experienceLevel: ['Mid (3-12 months)', 'Veteran (1+ year)'] }, certification: true, xpReward: 200, mandatory: false, status: 'Published', tags: ['ortho', 'certification', 'specialist'], language: ['Hindi'], version: 1, completionRate: 61, createdAt: '2026-04-15', updatedAt: '2026-05-20', publishedAt: '2026-05-20', createdBy: 'Admin Ravi' },
+  { id: 'mod-3', name: 'Sales Excellence Masterclass', description: 'High-impact sales training combining video, scenario practice, and customer handling.', category: 'Sales', difficulty: 'Advanced', estimatedMinutes: 105, sectionIds: ['sec-4', 'sec-6'], prerequisiteModuleIds: ['mod-1', 'mod-2'], targetSegment: { regions: ['All India'], tiers: ['Gold'], roles: ['Sales Rep', 'Field Manager'], languages: ['Hindi', 'English'], experienceLevel: ['Veteran (1+ year)'] }, certification: true, xpReward: 300, mandatory: false, status: 'Review', tags: ['sales', 'advanced', 'masterclass'], language: ['Hindi', 'English'], version: 1, completionRate: 0, createdAt: '2026-05-15', updatedAt: '2026-05-28', publishedAt: '', createdBy: 'Admin Neha' },
+  { id: 'mod-4', name: 'Compliance & Policy Module', description: 'Mandatory compliance training covering warranty, returns, and governance policies.', category: 'Compliance', difficulty: 'Beginner', estimatedMinutes: 20, sectionIds: ['sec-3'], prerequisiteModuleIds: [], targetSegment: { regions: ['All India'], tiers: ['All'], roles: roleOptions, languages: languageOptions, experienceLevel: [...experienceOptions] }, certification: false, xpReward: 50, mandatory: true, status: 'Published', tags: ['compliance', 'warranty', 'mandatory'], language: ['Hindi', 'English'], version: 3, completionRate: 92, createdAt: '2026-03-01', updatedAt: '2026-06-01', publishedAt: '2026-03-15', createdBy: 'Admin Priya' },
+  { id: 'mod-5', name: 'Customer Engagement Essentials', description: 'Customer handling, reel engagement, and soft skills training for field champions.', category: 'Soft Skills', difficulty: 'Beginner', estimatedMinutes: 45, sectionIds: ['sec-8', 'sec-5'], prerequisiteModuleIds: [], targetSegment: { regions: ['All India'], tiers: ['All'], roles: ['Sales Rep', 'Dealer'], languages: ['Hindi', 'English'], experienceLevel: [...experienceOptions] }, certification: false, xpReward: 120, mandatory: false, status: 'Draft', tags: ['customer', 'engagement', 'soft-skills'], language: ['Hindi', 'English'], version: 1, completionRate: 0, createdAt: '2026-05-25', updatedAt: '2026-05-28', publishedAt: '', createdBy: 'Admin Ravi' },
+];
+
+// ---------- Learning Paths ----------
+export type LearningPathType = 'Onboarding' | 'Certification' | 'Advanced' | 'Seasonal';
+
+export type LearningPath = {
+  id: string;
+  name: string;
+  description: string;
+  type: LearningPathType;
+  moduleIds: string[];
+  rules: {
+    linearCompletion: boolean;
+    minimumModules: number;
+    allowSkipModules: boolean;
+  };
+  targetSegment: TargetSegment;
+  estimatedHours: number;
+  xpReward: number;
+  status: 'Draft' | 'Published' | 'Archived';
+  tags: string[];
+  language: string[];
+  completionRate: number;
+  enrolledCount: number;
+  createdAt: string;
+  updatedAt: string;
+  createdBy: string;
+};
+
+export const learningPaths: LearningPath[] = [
+  { id: 'path-1', name: 'New Champion Onboarding Journey', description: 'Complete 30-day onboarding program for all new Sleepwell champions. Covers basics, compliance, and customer skills.', type: 'Onboarding', moduleIds: ['mod-1', 'mod-4', 'mod-5'], rules: { linearCompletion: true, minimumModules: 3, allowSkipModules: false }, targetSegment: { regions: ['All India'], tiers: ['All'], roles: roleOptions, languages: ['Hindi', 'English'], experienceLevel: ['New (0-3 months)'] }, estimatedHours: 2.0, xpReward: 500, status: 'Published', tags: ['onboarding', 'new-champion', 'mandatory'], language: ['Hindi', 'English'], completionRate: 68, enrolledCount: 847, createdAt: '2026-04-01', updatedAt: '2026-05-15', createdBy: 'Admin Priya' },
+  { id: 'path-2', name: 'Ortho Pro Champion Certification', description: 'Become a certified Ortho Pro specialist. Complete all modules and earn the Ortho Expert badge.', type: 'Certification', moduleIds: ['mod-1', 'mod-2'], rules: { linearCompletion: true, minimumModules: 2, allowSkipModules: false }, targetSegment: { regions: ['All India'], tiers: ['Gold', 'Silver'], roles: ['Sales Rep', 'Dealer'], languages: ['Hindi', 'English'], experienceLevel: ['Mid (3-12 months)', 'Veteran (1+ year)'] }, estimatedHours: 2.1, xpReward: 750, status: 'Published', tags: ['ortho', 'certification', 'specialist'], language: ['Hindi'], completionRate: 45, enrolledCount: 312, createdAt: '2026-04-20', updatedAt: '2026-05-20', createdBy: 'Admin Ravi' },
+  { id: 'path-3', name: 'Advanced Sales Leadership Program', description: 'Elite program for Gold tier champions. Master advanced sales, get certified, and unlock premium XP.', type: 'Advanced', moduleIds: ['mod-2', 'mod-3'], rules: { linearCompletion: false, minimumModules: 1, allowSkipModules: true }, targetSegment: { regions: ['All India'], tiers: ['Gold'], roles: ['Sales Rep', 'Field Manager'], languages: ['Hindi', 'English'], experienceLevel: ['Veteran (1+ year)'] }, estimatedHours: 2.9, xpReward: 1000, status: 'Draft', tags: ['advanced', 'sales', 'leadership', 'gold-only'], language: ['Hindi', 'English'], completionRate: 0, enrolledCount: 0, createdAt: '2026-05-20', updatedAt: '2026-05-28', createdBy: 'Admin Neha' },
+];
+
+// ---------- Completion Rules ----------
+export type RuleEntityType = 'module' | 'section' | 'path' | 'component';
+export type RuleConditionType = 'watch_percent' | 'quiz_pass' | 'pdf_viewed' | 'mandatory_complete' | 'min_time';
+
+export type RuleCondition = {
+  id: string;
+  type: RuleConditionType;
+  label: string;
+  category?: string;
+  value: number;
+  operator: 'all' | 'any';
+};
+
+export type CompletionRule = {
+  id: string;
+  name: string;
+  entityType: RuleEntityType;
+  entityId: string;
+  entityName: string;
+  conditions: RuleCondition[];
+  conditionLogic: 'all' | 'any';
+  xpTrigger: 'on_completion' | 'on_pass' | 'partial';
+  certificateTrigger: boolean;
+  active: boolean;
+  naturalLanguageSummary: string;
+  createdAt: string;
+  updatedAt: string;
+  createdBy: string;
+};
+
+export const completionRules: CompletionRule[] = [
+  { id: 'rule-1', name: 'Mattress Program Completion', entityType: 'module', entityId: 'mod-1', entityName: 'Mattress Fundamentals Program', conditions: [{ id: 'rc-1a', type: 'watch_percent', label: 'Video Watch %', value: 80, operator: 'all' }, { id: 'rc-1b', type: 'quiz_pass', label: 'Quiz Pass Score', value: 70, operator: 'all' }, { id: 'rc-1c', type: 'pdf_viewed', label: 'PDF Viewed', value: 1, operator: 'all' }], conditionLogic: 'all', xpTrigger: 'on_pass', certificateTrigger: false, active: true, naturalLanguageSummary: 'Champions must watch 80% of video AND pass quiz with 70% AND view the PDF.', createdAt: '2026-05-01', updatedAt: '2026-05-01', createdBy: 'Admin Priya' },
+  { id: 'rule-2', name: 'Ortho Specialist Certification Rule', entityType: 'module', entityId: 'mod-2', entityName: 'Ortho Pro Specialist Certification', conditions: [{ id: 'rc-2a', type: 'watch_percent', label: 'Video Watch %', value: 90, operator: 'all' }, { id: 'rc-2b', type: 'quiz_pass', label: 'Quiz Pass Score', value: 75, operator: 'all' }, { id: 'rc-2c', type: 'mandatory_complete', label: 'All Mandatory Components', value: 1, operator: 'all' }], conditionLogic: 'all', xpTrigger: 'on_pass', certificateTrigger: true, active: true, naturalLanguageSummary: 'Must watch 90% of video AND score 75%+ in quiz AND complete all mandatory components to earn certificate.', createdAt: '2026-05-15', updatedAt: '2026-05-15', createdBy: 'Admin Ravi' },
+  { id: 'rule-3', name: 'Sales Masterclass Rule', entityType: 'module', entityId: 'mod-3', entityName: 'Sales Excellence Masterclass', conditions: [{ id: 'rc-3a', type: 'quiz_pass', label: 'Quiz Pass Score', value: 75, operator: 'all' }, { id: 'rc-3b', type: 'mandatory_complete', label: 'Mandatory Components', value: 1, operator: 'all' }, { id: 'rc-3c', type: 'min_time', label: 'Minimum Time (minutes)', value: 60, operator: 'all' }], conditionLogic: 'all', xpTrigger: 'on_pass', certificateTrigger: true, active: true, naturalLanguageSummary: 'Must pass quiz at 75%, complete all mandatory items, and spend at least 60 minutes in the module.', createdAt: '2026-05-20', updatedAt: '2026-05-20', createdBy: 'Admin Neha' },
+  { id: 'rule-4', name: 'Compliance Module Rule', entityType: 'module', entityId: 'mod-4', entityName: 'Compliance & Policy Module', conditions: [{ id: 'rc-4a', type: 'pdf_viewed', label: 'PDF Viewed', value: 1, operator: 'all' }, { id: 'rc-4b', type: 'quiz_pass', label: 'Quiz Pass Score', value: 80, operator: 'all' }], conditionLogic: 'all', xpTrigger: 'on_completion', certificateTrigger: false, active: true, naturalLanguageSummary: 'Must view the policy PDF AND score 80%+ in compliance quiz.', createdAt: '2026-03-15', updatedAt: '2026-03-15', createdBy: 'Admin Priya' },
+  { id: 'rule-5', name: 'Onboarding Path Completion', entityType: 'path', entityId: 'path-1', entityName: 'New Champion Onboarding Journey', conditions: [{ id: 'rc-5a', type: 'mandatory_complete', label: 'All 3 Modules Complete', value: 1, operator: 'all' }], conditionLogic: 'all', xpTrigger: 'on_completion', certificateTrigger: false, active: true, naturalLanguageSummary: 'Complete all 3 modules in sequence to finish the onboarding journey.', createdAt: '2026-04-01', updatedAt: '2026-04-01', createdBy: 'Admin Ravi' },
+  { id: 'rule-6', name: 'Section Video Rule', entityType: 'section', entityId: 'sec-1', entityName: 'Mattress Fundamentals — Core Section', conditions: [{ id: 'rc-6a', type: 'watch_percent', label: 'Video Watch %', value: 80, operator: 'all' }, { id: 'rc-6b', type: 'quiz_pass', label: 'Quiz Pass Score', value: 70, operator: 'any' }], conditionLogic: 'any', xpTrigger: 'partial', certificateTrigger: false, active: true, naturalLanguageSummary: 'Watch 80% of video OR pass quiz at 70% — partial XP awarded per condition met.', createdAt: '2026-05-01', updatedAt: '2026-05-01', createdBy: 'Admin Neha' },
+];
